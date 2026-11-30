@@ -25,7 +25,15 @@ Do not apply it to a host application that only consumes VAdmin. Consumer guidan
 5. Add or update the focused test beside the affected module. The architecture tests are boundary enforcement, not optional style checks.
 6. Run the narrowest `./mvnw` command from `references/verification.md`. Use the broader verify commands when a public API, starter dependency, BOM entry, auto-configuration, route registration, or production frontend behavior changed.
 7. State the compatibility impact when changing published coordinates, starter dependencies, configuration properties, route registration, permission checks, or identity behavior.
-8. When module ownership, starter contents, or verification commands change, update the matching reference in the same change. If an English document changes and a Chinese counterpart exists, update both or say why one language is unaffected.
+8. Classify the downstream contract notice below. The product change is complete without opening another repository.
+9. When module ownership, starter contents, or verification commands change, update the matching reference in the same change. If an English document changes and a Chinese counterpart exists, update both or say why one language is unaffected.
+
+## Downstream Contract Notice
+
+Record one line in the change report. Do not edit `huahill/domain-architecture-skills` from this repository.
+
+- `downstream contract: none` when the change is a versioned fact. Coordinates, properties, signatures, sign-in modes, database products, and schema mechanics belong in this repository's documentation.
+- `downstream contract: review` only when a duty every adopting application must follow is now false, or a new landing or anti-reinvention duty applies to every adopting application. Name that duty, not the new API or configuration. The review target is `skills/using-vadmin` in `huahill/domain-architecture-skills`.
 
 ## Non-Negotiable Boundaries
 
@@ -59,3 +67,4 @@ When reporting a product change, include:
 - boundary decision made
 - verification command run
 - compatibility or migration impact
+- downstream contract: `none` or `review`
