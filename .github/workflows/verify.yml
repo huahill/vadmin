@@ -44,3 +44,46 @@ jobs:
 
       - name: Build container image
         run: docker build -t vadmin:ci .
+
+  consumer-artifacts:
+    name: Build VAdmin once for downstream tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Stage the starter, BOM and their dependencies
+        run: bash scripts/verify-boot-consumer.sh "$RUNNER_TEMP/repository" build
+      - uses: actions/upload-artifact@v7.0.2
+        with:
+          name: vadmin-consumer-artifacts
+          path: ${{ runner.temp }}/repository/io/github/huahill
+          if-no-files-found: error
+          retention-days: 1
+
+  boot-consumer:
+    name: Spring Boot ${{ matrix.boot }} consumer
+    needs: consumer-artifacts
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        boot: ['4.0.7', '4.1.2', '4.2.0']
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - uses: actions/download-artifact@v8.0.2
+        with:
+          name: vadmin-consumer-artifacts
+          path: ${{ runner.temp }}/repository/io/github/huahill
+      - name: Run the standalone consumer with PostgreSQL
+        run: bash scripts/verify-boot-consumer.sh "$RUNNER_TEMP/repository" "${{ matrix.boot }}"

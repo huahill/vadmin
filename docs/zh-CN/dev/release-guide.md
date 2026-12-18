@@ -9,7 +9,13 @@ VAdmin 的发布坐标为 `io.github.huahill:vadmin-spring-boot-starter`。
 本指南定义 `0.2.0` 版本。该版本将 `vadmin-spring-boot-starter` 作为受支持的接入制品：
 默认外壳和主题、系统管理、模块组装，以及使用方所需的 Spring 适配器。
 
-## 已验证兼容性基线
+## Spring Boot 消费端验证
+
+发布前，确认发布提交的每个 [Spring Boot 消费端任务](../../../.github/workflows/verify.yml)
+和普通、生产两种 Maven 验证均已通过，保存验证结果。同步更新
+[消费端矩阵](../user/getting-started.md#spring-boot-兼容性)与 CI。下表仅记录历史版本。
+
+## 历史兼容性基线
 
 | 领域 | `0.2.0` 已验证基线 | 发布边界 |
 | --- | --- | --- |
