@@ -1,7 +1,7 @@
 FROM eclipse-temurin:25-jdk AS build
 
 RUN apt-get update \
-    && apt-get install --yes --no-install-recommends unzip \
+    && apt-get install --yes --no-install-recommends libatomic1 unzip \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /workspace
