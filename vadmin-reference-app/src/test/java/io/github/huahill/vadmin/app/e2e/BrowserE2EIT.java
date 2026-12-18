@@ -30,7 +30,8 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import io.github.huahill.vadmin.app.fixture.ExternalSampleFixture;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+        properties = "vaadin.copilot.enable=false")
 @Testcontainers
 @ActiveProfiles("development")
 @Import(ExternalSampleFixture.class)
