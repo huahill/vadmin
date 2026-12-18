@@ -4,9 +4,10 @@ VAdmin publication coordinate: `io.github.huahill:vadmin-spring-boot-starter`.
 
 ## 兼容性基线
 
-提交必须在 Java 25 和项目 Maven Wrapper（Maven 4.0.0-rc-7）上构建。当前支持线为
-Java 25、Spring Boot 4.1.x、Vaadin Flow 25.x 和 PostgreSQL 18。精确补丁版本以根 POM
-属性为准，文档不另记一份。`flow-maven-plugin` 使用平台 BOM 管理的 Flow 版本，不是
+提交必须在 Java 25 和项目 Maven Wrapper（Maven 4.0.0-rc-7）上构建。项目使用
+Spring Boot 4.x、Vaadin Flow 25.x 和 PostgreSQL 18。构建版本以根 POM 为准，
+消费端覆盖范围见[兼容性矩阵](../zh-CN/user/getting-started.md#spring-boot-兼容性)。
+`flow-maven-plugin` 使用平台 BOM 管理的 Flow 版本，不是
 `vaadin.version` 这个平台号。Dependabot 必须把 `com.vaadin:vaadin-bom` 和
 `com.vaadin:flow-maven-plugin` 放在同一个更新组里一起升级。Maven 4 仍为 RC 版本；其 GA 升级同样需要独立变更。
 
@@ -25,6 +26,22 @@ docker build -t vadmin:local .
 修改核心权限、数据库迁移、安全适配器或 Flow 交互时，应增加相应的单元、集成或
 浏览器测试。提交前运行 `git diff --check`，并确保架构测试仍阻止核心模块依赖 Spring
 或持久化实现。
+
+## Spring Boot 消费端矩阵
+
+启动 Docker。在仓库根目录构建一次 VAdmin，然后让独立应用使用各自的 Boot BOM。
+脚本沿用示例应用和 `ApplicationContextIT`，使用临时 Maven 仓库隔离本次构建产物。
+
+```bash
+repo="$(mktemp -d)"
+bash scripts/verify-boot-consumer.sh "$repo" build
+for boot in 4.0.7 4.1.2 4.2.0; do
+  bash scripts/verify-boot-consumer.sh "$repo" "$boot" || exit 1
+done
+```
+
+调整版本时同步更新 [Verify](../../.github/workflows/verify.yml) 的 `boot-consumer` 矩阵、
+上述示例及中英文快速开始。不要给 VAdmin 的构建传入消费端 Boot 版本，否则会掩盖二进制兼容问题。
 
 ## 代码和文档约定
 

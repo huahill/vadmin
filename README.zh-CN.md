@@ -142,7 +142,9 @@ starter 与模块接入路径。
 
 ## 技术栈
 
-当前支持 Java 25、Spring Boot 4.1 和 Vaadin Flow 25.3，默认界面直接使用 Vaadin
+VAdmin 使用 Java 25、Spring Boot 4.x 和 Vaadin Flow 25.x。
+CI 覆盖的具体版本见 [Spring Boot 兼容性矩阵](docs/zh-CN/user/getting-started.md#spring-boot-兼容性)。
+默认界面直接使用 Vaadin
 Aura。参考应用使用 PostgreSQL 和 Flyway，并提供 Docker 部署示例。
 
 具体依赖版本见[根 POM](pom.xml)。

@@ -24,6 +24,28 @@ already uses PostgreSQL, point VAdmin at it (step 2). If you bring your own
 identity and authorization, disable local IAM with
 `vadmin.local-iam.enabled=false` and no database is required.
 
+## Spring Boot compatibility
+
+Keep your application's Spring Boot parent or dependency management. It selects Spring
+Framework and Spring Security. `vadmin-bom` aligns VAdmin and Vaadin. Avoid overriding
+individual Spring libraries to match the versions used to build VAdmin.
+
+The [Verify workflow](../../../.github/workflows/verify.yml) builds VAdmin once and
+tests the same JARs in standalone Java 25 applications with these Boot BOMs.
+
+| Spring Boot | Spring Framework | Spring Security |
+| --- | --- | --- |
+| `4.0.7` | 7.0.8 | 7.0.6 |
+| `4.1.2` | 7.0.10 | 7.1.2 |
+| `4.2.0` | 7.1.0 | 7.2.0 |
+
+Each job checks the runtime version and artifact origin, starts the application with
+PostgreSQL, and exercises administrator bootstrap, audit queries, permission assembly,
+transactional grants and the default layout. Browser, OIDC and production builds run
+on the project's own Boot baseline. These checks cover the listed combinations only.
+For another patch or a dependency override, verify startup and the features your
+application uses. Consult the guide at the tag you consume for release-specific coverage.
+
 ## 1. Add The Dependency
 
 Import the BOM, then declare the starter. `${vadmin.version}` is the only

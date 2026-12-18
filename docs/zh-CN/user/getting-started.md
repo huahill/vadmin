@@ -20,6 +20,25 @@ VAdmin 通过 Flyway 管理自己的表结构。如果你的应用已经使用 P
 它（第 2 步）。如果你自带身份与授权，用 `vadmin.local-iam.enabled=false` 关闭
 本地 IAM，则不需要数据库。
 
+## Spring Boot 兼容性
+
+沿用应用自己的 Spring Boot 父项目或依赖管理，由它选择 Spring Framework 和 Spring Security
+版本。`vadmin-bom` 负责统一 VAdmin 和 Vaadin 版本。无需为匹配 VAdmin 的构建环境单独覆盖各个 Spring 依赖。
+
+[Verify 工作流](../../../.github/workflows/verify.yml) 构建一次 VAdmin，再让独立的 Java 25
+应用分别导入下列 Boot BOM，使用同一套 VAdmin JAR 验证。
+
+| Spring Boot | Spring Framework | Spring Security |
+| --- | --- | --- |
+| `4.0.7` | 7.0.8 | 7.0.6 |
+| `4.1.2` | 7.0.10 | 7.1.2 |
+| `4.2.0` | 7.1.0 | 7.2.0 |
+
+每组检查运行时版本和制品来源，使用 PostgreSQL 启动应用，验证管理员初始化、审计查询、
+权限装配、事务内授权和默认布局。浏览器、OIDC 和生产构建验证使用项目自身的 Boot 基线。
+矩阵仅覆盖列出的组合。如果应用使用其他补丁版本或单独覆盖依赖，请在应用内验证启动和所用功能。
+已发布版本的覆盖范围以对应 Git 标签下的指南为准。
+
 ## 1. 添加依赖
 
 导入 BOM 后再声明 starter。`${vadmin.version}` 是使用方需要写的唯一版本；不要再定义

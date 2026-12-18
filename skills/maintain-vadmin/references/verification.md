@@ -24,6 +24,7 @@ Start with the narrowest useful test:
 | Reference app, BOM contract, or architecture rules | `./mvnw -pl vadmin-reference-app -am test` |
 | Browser or OIDC integration | `./mvnw -pl vadmin-reference-app -am verify` |
 | Release workflow contract | `bash scripts/verify-release-workflows-test.sh` |
+| Spring Boot consumer compatibility | Stage once with `bash scripts/verify-boot-consumer.sh "$repo" build` in a fresh temporary repository, then run `bash scripts/verify-boot-consumer.sh "$repo" "$boot"` for each `boot-consumer` matrix entry. See `docs/dev/contributing.md`. |
 
 `BrowserE2EIT` and `KeycloakOidcIT` are Failsafe integration tests. `test` does not run them; `verify` does.
 
@@ -34,7 +35,7 @@ For a public API, starter dependency, BOM entry, auto-configuration, route regis
 ./mvnw -B -ntp -Pproduction verify
 ```
 
-`.github/workflows/verify.yml` is the repository gate: wrapper `verify`, then production `verify`. A green module test does not replace that gate for a release-sensitive change.
+`.github/workflows/verify.yml` runs wrapper `verify`, production `verify` and the container build. Its consumer jobs share one set of VAdmin artifacts across all Boot versions. Keep both getting-started guides aligned with the matrix. A green module test does not replace that gate for a release-sensitive change.
 
 A change to permissions, database migrations, security adapters, or Flow interaction needs a unit, integration, or browser test beside the affected behavior. Run `git diff --check` before committing.
 

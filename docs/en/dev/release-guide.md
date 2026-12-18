@@ -11,7 +11,14 @@ This guide defines the `0.2.0` release. The release delivers
 and theme, system administration, module assembly, and the Spring adapters
 needed by a consumer.
 
-## Verified Compatibility Baseline
+## Spring Boot consumer verification
+
+For the release commit, check every [Spring Boot consumer job](../../../.github/workflows/verify.yml)
+and both Maven verification modes. Record the results with the release evidence.
+Keep the [consumer matrix](../user/getting-started.md#spring-boot-compatibility)
+in sync with CI. The table below records an earlier release.
+
+## Historical compatibility baseline
 
 | Area | `0.2.0` verified baseline | Release boundary |
 | --- | --- | --- |

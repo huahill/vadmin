@@ -10,6 +10,8 @@ import java.util.List;
 import java.util.regex.Pattern;
 import javax.xml.parsers.DocumentBuilderFactory;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.config.YamlPropertiesFactoryBean;
+import org.springframework.core.io.FileSystemResource;
 import org.w3c.dom.Element;
 
 class ConsumerBomContractTest {
@@ -71,9 +73,28 @@ class ConsumerBomContractTest {
                     .doesNotContain("版本仍使用上表中的 Vaadin 版本");
         }
         assertThat(Files.readString(repositoryRoot.resolve("docs/dev/contributing.md")))
-                .contains("Spring Boot 4.1.x")
+                .contains("Spring Boot 4.x")
                 .contains("Vaadin Flow 25.x")
                 .doesNotContain("Spring Boot 4.1.1、Vaadin Flow 25.3.1");
+    }
+
+    @Test
+    void bothAdoptionGuidesListTheBootConsumerMatrix() throws Exception {
+        var root = Path.of("").toAbsolutePath().getParent();
+        var workflow = new YamlPropertiesFactoryBean();
+        workflow.setResources(new FileSystemResource(root.resolve(".github/workflows/verify.yml")));
+        var properties = workflow.getObject();
+        var versions = properties.stringPropertyNames().stream()
+                .filter(key -> key.startsWith("jobs.boot-consumer.strategy.matrix.boot["))
+                .map(properties::getProperty)
+                .toList();
+        assertThat(versions).isNotEmpty().doesNotHaveDuplicates();
+        for (var language : List.of("en", "zh-CN")) {
+            var guide = root.resolve("docs/" + language + "/user/getting-started.md");
+            var documented = Pattern.compile("(?m)^\\| `(4\\.\\d+\\.\\d+)` \\|")
+                    .matcher(Files.readString(guide)).results().map(row -> row.group(1)).toList();
+            assertThat(documented).as(guide.toString()).containsExactlyInAnyOrderElementsOf(versions);
+        }
     }
 
     @Test

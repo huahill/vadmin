@@ -161,7 +161,9 @@ as a consuming application.
 
 ## Technology
 
-VAdmin currently supports Java 25, Spring Boot 4.1, and Vaadin Flow 25.3.
+VAdmin uses Java 25, Spring Boot 4.x and Vaadin Flow 25.x.
+See the [Spring Boot compatibility matrix](docs/en/user/getting-started.md#spring-boot-compatibility)
+for the exact consumer versions covered by CI.
 The default interface uses Vaadin Aura. The reference application uses
 PostgreSQL and Flyway and includes a Docker deployment example.
 
