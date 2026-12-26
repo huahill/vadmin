@@ -1,13 +1,13 @@
 # Release Guide
 
-VAdmin publication coordinate: `io.github.huahill:vadmin-spring-boot-starter`.
+FlowKit publication coordinate: `io.github.huahill:flowkit-admin-spring-boot-starter`.
 
 English | [简体中文](../../zh-CN/dev/release-guide.md)
 
 ## Scope
 
 This guide defines the `0.2.0` release. The release delivers
-`vadmin-spring-boot-starter` as the supported adoption artifact: default shell
+`flowkit-admin-spring-boot-starter` as the supported adoption artifact: default shell
 and theme, system administration, module assembly, and the Spring adapters
 needed by a consumer.
 
@@ -28,7 +28,7 @@ in sync with CI. The table below records an earlier release.
 | UI | Vaadin Flow 25.3.1 | Flow is the only UI model; Hilla, React, Vue, and TypeScript are excluded. |
 | Database and migration | PostgreSQL 18 Compose baseline, Flyway 13.7.0 | Testcontainers coverage is not an additional deployment promise. |
 | Appearance | Aura; system/light/dark | Aura plus color-scheme selection preserve the same Flow, permission, module, and i18n contracts. |
-| UI locales | `zh-CN`, `en-US` | VAdmin and consumer module resources must support both locales. |
+| UI locales | `zh-CN`, `en-US` | FlowKit and consumer module resources must support both locales. |
 | External identity | Opt-in standard OIDC authorization-code login | Provider lifecycle, SCIM, SAML, LDAP, MFA, tenant, and data-scope policies remain consumer concerns. |
 
 Any Java, Maven, Spring Boot, or Vaadin upgrade needs a dedicated pull request,
@@ -38,11 +38,11 @@ updated compatibility evidence, and both normal and production verification.
 
 1. Update all `io.github.huahill` dependencies to the same target
    version. Do not mix released artifacts with snapshot siblings.
-2. Run the consumer with Java 25 and import `vadmin-bom` at the same version.
-   The BOM aligns the VAdmin modules and Vaadin dependencies; do not also define
+2. Run the consumer with Java 25 and import `flowkit-bom` at the same version.
+   The BOM aligns the FlowKit modules and Vaadin dependencies; do not also define
    a Vaadin version or import `vaadin-bom`. `flow-maven-plugin` is a plugin, so
    the BOM cannot manage it. Its version must equal the Flow version managed by
-   the Vaadin platform BOM imported by that `vadmin-bom` release. That Flow
+   the Vaadin platform BOM imported by that `flowkit-bom` release. That Flow
    version can be a newer patch than the platform number. Do not use the
    platform number or the historical baseline in the table above as the plugin
    version.
@@ -51,7 +51,7 @@ updated compatibility evidence, and both normal and production verification.
 4. Keep the documented module contract: `AdminModule` metadata, declared
    permissions, routes, icon keys, `zh-CN` and `en-US` resources, prototype
    view beans without `@Route`, and one `AdminModuleViewAnchor` subclass with a `@Uses` anchor for each consumer dynamic view. Do not put those anchors on the Spring Boot application class.
-5. Keep the VAdmin default shell, theme, and system administration unless the
+5. Keep the FlowKit default shell, theme, and system administration unless the
    consumer intentionally replaces the complete shell with its own
    `AdminHostLayout`, `AppShellConfigurator`, and stylesheets.
 6. Preserve external secrets and deployment configuration. Changing
@@ -69,7 +69,7 @@ output, tool versions, image digest, release commit, and tag.
 - [ ] `git status --short` is empty after intentional generated-artifact cleanup.
 - [ ] `git diff --check` has no output.
 - [ ] README, architecture, quick start, extension, and release guides agree
-  that `vadmin` supplies the default shell, theme, and system
+  that `flowkit-admin` supplies the default shell, theme, and system
   administration.
 - [ ] Current guides contain no retired example-domain references or claims
   that a normal consumer must provide a shell or default `AdminHostLayout`.
@@ -84,13 +84,13 @@ output, tool versions, image digest, release commit, and tag.
 ./mvnw -B -ntp verify
 ./mvnw -B -ntp -Pproduction verify
 docker compose --env-file .env.example config
-docker build -t vadmin:0.6.1 .
+docker build -t flowkit:1.0.0 .
 ```
 
 - [ ] Both Maven commands complete with `BUILD SUCCESS`.
 - [ ] Unit, architecture, Testcontainers, OIDC, baseline browser, and visual
   profile browser suites report zero failures and errors.
-- [ ] Production output contains the VAdmin system pages and consumer dynamic
+- [ ] Production output contains the FlowKit system pages and consumer dynamic
   module routes without the Vaadin development server.
 - [ ] Compose configuration renders without unresolved variables.
 - [ ] The image starts as a non-root runtime against a fresh PostgreSQL 18
@@ -172,13 +172,13 @@ Maven 3.9.16 separately and deploy the disposable tree with that `mvn`.
 can sign the reactor, but Central rejects the model `4.1.0` build POM.
 
 ```bash
-scripts/generate-maven3-publication-tree.sh /tmp/vadmin-maven3-publication
-cd /tmp/vadmin-maven3-publication
+scripts/generate-maven3-publication-tree.sh /tmp/flowkit-maven3-publication
+cd /tmp/flowkit-maven3-publication
 mvn -B -T 1 -Pproduction,release -DskipTests -DskipITs deploy
 ```
 
 The profile waits for Central Portal publication to complete. Then verify a
-clean consumer resolves `io.github.huahill:vadmin-spring-boot-starter:0.2.0`.
+clean consumer resolves `io.github.huahill:flowkit-admin-spring-boot-starter:0.2.0`.
 
 ## SNAPSHOT Publication
 

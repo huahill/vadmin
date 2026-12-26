@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.1.0">
+    <modelVersion>4.1.0</modelVersion>
+    <parent/>
+    <artifactId>flowkit-admin-spring-boot-starter</artifactId>
+    <name>FlowKit Admin Spring Boot Starter</name>
+    <dependencies>
+        <dependency><groupId>io.github.huahill</groupId><artifactId>flowkit-runtime-spring-boot-starter</artifactId></dependency>
+        <dependency><groupId>io.github.huahill</groupId><artifactId>flowkit-admin</artifactId></dependency>
+        <dependency><groupId>io.github.huahill</groupId><artifactId>flowkit-spring-security</artifactId></dependency>
+        <dependency><groupId>io.github.huahill</groupId><artifactId>flowkit-spring-jpa</artifactId></dependency>
+        <dependency><groupId>io.github.huahill</groupId><artifactId>flowkit-spring-boot</artifactId></dependency>
+        <dependency><groupId>io.github.huahill</groupId><artifactId>flowkit-spring-flow</artifactId></dependency>
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter</artifactId></dependency>
+        <dependency><groupId>com.vaadin</groupId><artifactId>vaadin-dev</artifactId><optional>true</optional></dependency>
+        <dependency><groupId>org.postgresql</groupId><artifactId>postgresql</artifactId><scope>runtime</scope></dependency>
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency>
+    </dependencies>
+</project>

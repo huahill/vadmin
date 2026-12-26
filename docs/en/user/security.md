@@ -4,7 +4,7 @@ English | [简体中文](../../zh-CN/user/security.md)
 
 ## Sign-In
 
-VAdmin provides local username/password sign-in out of the box. On first
+FlowKit provides local username/password sign-in out of the box. On first
 startup with an empty database, it creates an `admin` account with the
 `administrator` role and grants it all permissions.
 
@@ -25,7 +25,7 @@ Permission codes follow the format `domain:resource:action`, for example
 permission codes — an administrator grants permissions to roles through the
 Roles administration page.
 
-VAdmin checks each permission in two layers:
+FlowKit checks each permission in two layers:
 
 - **Navigation and route access** — controlled by the permission declared in
   your module's page metadata. Hides pages the user cannot access and blocks
@@ -46,29 +46,29 @@ Membership and permission changes increment the affected accounts' authenticatio
 requiring existing sessions to sign in again. The last enabled administrator cannot be
 disabled or lose the `administrator` role.
 
-For a host-owned database, set `vadmin.local-iam.enabled=false` and
-`vadmin.system-admin.enabled=true`. Supply `AdministrationStore` and
+For a host-owned database, set `flowkit.local-iam.enabled=false` and
+`flowkit.system-admin.enabled=true`. Supply `AdministrationStore` and
 `AccessControlRepository` alongside the existing identity, authorization, and audit contracts.
-VAdmin assembles the management services and transactional permission-grant use case; hosts
+FlowKit assembles the management services and transactional permission-grant use case; hosts
 do not recreate system pages. An existing `GrantPermissionUseCase` bean takes precedence.
 
-For a standard VAdmin schema on a host-owned database, add
-`io.github.huahill:vadmin-spring-jdbc` and enable `vadmin.jdbc.enabled=true`.
+For a standard FlowKit schema on a host-owned database, add
+`io.github.huahill:flowkit-spring-jdbc` and enable `flowkit.jdbc.enabled=true`.
 It supplies account lookup, session validation, redacted audit persistence,
 administration storage, permission grants, and first-account initialization;
 the host does not implement those contracts or its own initializer.
-Keep `vadmin.system-admin.enabled=true` to use the shared pages and
-enable the VAdmin Spring Security integration in the host.
+Keep `flowkit.system-admin.enabled=true` to use the shared pages and
+enable the FlowKit Spring Security integration in the host.
 
-All six tables share `vadmin.jdbc.table-prefix` (default `vadmin`).
-`vadmin.jdbc.uuid-storage=string` uses MySQL `VARCHAR(36)` identifiers;
+All six tables share `flowkit.jdbc.table-prefix` (default `flowkit`).
+`flowkit.jdbc.uuid-storage=string` uses MySQL `VARCHAR(36)` identifiers;
 `native` uses PostgreSQL UUIDs and JSONB audit metadata. Existing contract beans
-take precedence over the JDBC defaults. Exclude the starter's `vadmin-spring-jpa`
+take precedence over the JDBC defaults. Exclude the starter's `flowkit-spring-jpa`
 and PostgreSQL driver when replacing the default persistence setup.
 Management writes, audit, and initialization must share one transaction manager
 and DataSource. The host owns Flyway schema migrations; this module never creates tables.
 
-Set `vadmin.bootstrap.password` or inject `APP_BOOTSTRAP_PASSWORD` on the first start.
+Set `flowkit.bootstrap.password` or inject `APP_BOOTSTRAP_PASSWORD` on the first start.
 An empty schema receives `admin`, the `administrator` role, and the declared permissions
 in one transaction. Missing credentials fail initialization outside the `dev` profile;
 `dev` alone falls back to `change-me`. Existing accounts are never reset. Later starts
@@ -76,11 +76,11 @@ grant newly declared permissions to the administrator role and invalidate affect
 
 ## External Identity
 
-Set `vadmin.identity.mode=external` to hand login to the configured OIDC client.
-VAdmin no longer uses local passwords and does not copy external users into local accounts.
+Set `flowkit.identity.mode=external` to hand login to the configured OIDC client.
+FlowKit no longer uses local passwords and does not copy external users into local accounts.
 Roles and permission codes still decide which pages are visible. The grants page selects
 people from the external directory and stores only the external subject and its roles.
-Set `vadmin.identity.bootstrap-subjects` to the initial administrators' login names,
+Set `flowkit.identity.bootstrap-subjects` to the initial administrators' login names,
 separated by commas. Startup resolves each name through the external directory and stores
 only the stable subject. It fails when a name is missing, ambiguous, or resolves to nobody.
 Role changes require existing sessions to sign in again. A person with no grant can sign in
@@ -91,13 +91,13 @@ existing local account does not replace external mode.
 
 ## OIDC (Optional)
 
-VAdmin supports optional standard OIDC authorization-code login through
+FlowKit supports optional standard OIDC authorization-code login through
 Spring Security. It maps an authenticated external identity to an existing,
 enabled local account — it does not create accounts, synchronize roles, or
 expose provider tokens to your views.
 
 Configure it with standard `spring.security.oauth2.client.*` properties and
-set `vadmin.oidc.registration-id` (defaults to `oidc`). The external identity
+set `flowkit.oidc.registration-id` (defaults to `oidc`). The external identity
 must map to a pre-existing local account; unmapped identities are rejected.
 
 SAML, LDAP, MFA, SCIM, multi-tenancy, and row-level data permissions are not

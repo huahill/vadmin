@@ -4,6 +4,6 @@
 .idea
 .vscode
 **/target
-vadmin-reference-app/src/main/bundles
+flowkit-reference-app/src/main/bundles
 data
 test-results

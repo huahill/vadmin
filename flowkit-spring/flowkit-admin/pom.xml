@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.1.0">
+    <modelVersion>4.1.0</modelVersion>
+    <parent/>
+    <artifactId>flowkit-admin</artifactId>
+    <name>FlowKit Default Administration</name>
+    <dependencies>
+        <dependency><groupId>io.github.huahill</groupId><artifactId>flowkit-spring-runtime</artifactId></dependency>
+        <dependency><groupId>io.github.huahill</groupId><artifactId>flowkit-spring-security</artifactId></dependency>
+        <dependency><groupId>io.github.huahill</groupId><artifactId>flowkit-platform</artifactId></dependency>
+        <dependency><groupId>org.springframework</groupId><artifactId>spring-tx</artifactId></dependency>
+        <dependency><groupId>io.github.huahill</groupId><artifactId>flowkit-spring-boot</artifactId></dependency>
+        <dependency><groupId>io.github.huahill</groupId><artifactId>flowkit-spring-flow</artifactId></dependency>
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter</artifactId></dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-configuration-processor</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.springframework.boot</groupId>
+                            <artifactId>spring-boot-configuration-processor</artifactId>
+                            <version>${spring-boot.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

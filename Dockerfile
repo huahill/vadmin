@@ -6,9 +6,9 @@ RUN apt-get update \
 
 WORKDIR /workspace
 COPY . .
-RUN ./mvnw -B -ntp -Pproduction -pl vadmin-reference-app -am package -DskipTests \
-    && app_jar="$(find vadmin-reference-app/target -maxdepth 1 -type f \
-        -name 'vadmin-reference-app-*.jar' \
+RUN ./mvnw -B -ntp -Pproduction -pl flowkit-reference-app -am package -DskipTests \
+    && app_jar="$(find flowkit-reference-app/target -maxdepth 1 -type f \
+        -name 'flowkit-reference-app-*.jar' \
         ! -name '*-sources.jar' \
         ! -name '*-javadoc.jar' \
         -print -quit)" \

@@ -49,7 +49,7 @@ with tempfile.TemporaryDirectory() as directory:
     pom = Path(directory, "pom.xml")
     pom.write_text(
         "<project>\n"
-        "  <artifactId>vadmin-parent</artifactId>\n"
+        "  <artifactId>flowkit-parent</artifactId>\n"
         "  <version>0.5.0</version>\n"
         "  <properties><version>0.5.0</version></properties>\n"
         "</project>\n"

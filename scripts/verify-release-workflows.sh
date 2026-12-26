@@ -78,7 +78,7 @@ require_text "${prepare}" "contents: write"
 require_text "${prepare}" "pull-requests: write"
 require_text "${prepare}" "git tag --points-at"
 require_text "${prepare}" 'next_version="${BASH_REMATCH[1]}.${BASH_REMATCH[2]}.$((BASH_REMATCH[3] + 1))-SNAPSHOT"'
-require_text "${prepare}" "<artifactId>vadmin-parent</artifactId>"
+require_text "${prepare}" "<artifactId>flowkit-parent</artifactId>"
 require_text "${prepare}" "git add pom.xml"
 require_text "${prepare}" "git push --set-upstream origin"
 require_text "${prepare}" "gh pr create"

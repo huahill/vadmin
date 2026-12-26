@@ -1,6 +1,6 @@
 # 贡献指南
 
-VAdmin publication coordinate: `io.github.huahill:vadmin-spring-boot-starter`.
+FlowKit publication coordinate: `io.github.huahill:flowkit-admin-spring-boot-starter`.
 
 ## 兼容性基线
 
@@ -20,7 +20,7 @@ Java、Maven、Spring Boot 或 Vaadin 的主版本升级必须通过独立 PR �
 ./mvnw -B -ntp verify
 ./mvnw -B -ntp -Pproduction verify
 docker compose --env-file .env.example config
-docker build -t vadmin:local .
+docker build -t flowkit:local .
 ```
 
 修改核心权限、数据库迁移、安全适配器或 Flow 交互时，应增加相应的单元、集成或
@@ -29,7 +29,7 @@ docker build -t vadmin:local .
 
 ## Spring Boot 消费端矩阵
 
-启动 Docker。在仓库根目录构建一次 VAdmin，然后让独立应用使用各自的 Boot BOM。
+启动 Docker。在仓库根目录构建一次 FlowKit，然后让独立应用使用各自的 Boot BOM。
 脚本沿用示例应用和 `ApplicationContextIT`，使用临时 Maven 仓库隔离本次构建产物。
 
 ```bash
@@ -41,7 +41,7 @@ done
 ```
 
 调整版本时同步更新 [Verify](../../.github/workflows/verify.yml) 的 `boot-consumer` 矩阵、
-上述示例及中英文快速开始。不要给 VAdmin 的构建传入消费端 Boot 版本，否则会掩盖二进制兼容问题。
+上述示例及中英文快速开始。不要给 FlowKit 的构建传入消费端 Boot 版本，否则会掩盖二进制兼容问题。
 
 ## 代码和文档约定
 
