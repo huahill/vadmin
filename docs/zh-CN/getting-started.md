@@ -11,6 +11,10 @@ Redis 故障接管**请叠加[会话故障接管](session-failover.md)（`flowki
 引导管理员登录、按权限过滤的导航、默认外壳与主题、Users/Roles/Permissions/Audit 系统管理模块、
 `zh-CN` 与 `en-US` 语言以及浅色/深色配色方案。你不需要构建布局、主题或系统页面——FlowKit 提供了它们。
 
+> **AI 辅助接入**：如果使用 AI 编程助手，推荐配合安装
+> [`domain-architecture-skills`](https://github.com/huahill/domain-architecture-skills)
+> 中的 `using-flowkit` 技能，自动遵循 Starter 选型、`AdminModule` 声明、AOT 装配与多副本故障接管规范。
+
 ## 前置条件
 
 - 基于 Java 25 的 Spring Boot 应用。

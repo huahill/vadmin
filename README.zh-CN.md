@@ -133,6 +133,30 @@ FlowKit 按权限过滤导航并拦截受保护页面路由，`PermissionProtect
 
 详见[安全说明](docs/zh-CN/security.md)。
 
+## AI 与 Agent 集成
+
+如果你的团队使用 AI 编程助手（如 Claude Code、Codex、Cursor、Antigravity 等）
+开发或维护基于 FlowKit 的应用，推荐配合安装
+[`domain-architecture-skills`](https://github.com/huahill/domain-architecture-skills)，
+并启用其中的 **`using-flowkit`** 技能。
+
+`domain-architecture-skills` 是面向设计与编码期的独立 Agent 技能插件，**不是**
+FlowKit 的运行时或 Maven 依赖。在下游业务项目中启用 `using-flowkit` 后，它会自动
+引导 AI Agent 遵守 FlowKit 的工程边界：
+
+- **按形态最小化选型**：根据应用形态准确选择 `runtime`、`admin`、`runtime + failover-redis`
+  或 `coexist` 组合，避免向纯前台引入 Admin/Security/JPA，或向单副本引入 Redis。
+- **Spring Boot 与 AOT 装配**：规范配置 `flowkit.*` 命名空间、反向代理
+  `public-path-prefix` 改写、Spring Boot AOT 下带构造参数的 `@FlowRoutePrototype`
+  独立路由，以及 `AdminModuleViewAnchor` 的 `@Uses` 生产前端锚点。
+- **模块与页面模式**：统一声明 `AdminModule` 元数据、权限码、双语国际化资源包与
+  `DataWorkspace` 页面交互。
+- **生产红线护栏**：强制执行 Vaadin Aura 零 Lumo 约束、多副本会话序列化规范
+  （`transient` 服务 + `FlowBeanResolver` 重解析、严禁把明文凭据写入 Vaadin
+  `StateNode`）以及前后台 `COEXIST` Cookie/命名空间隔离。
+
+具体版本的 Maven 坐标、配置键和 API 细节仍始终以当前所选 FlowKit 版本的官方文档为准。
+
 ## 本地体验
 
 仓库附带 `flowkit-reference-app` 参考应用（基于 PostgreSQL 与 Flyway）：
@@ -170,6 +194,7 @@ CI 覆盖的具体版本见 [Spring Boot 兼容性矩阵](docs/zh-CN/getting-sta
 | 架构说明 | 模块归属、依赖方向与整壳替换边界 | [阅读](docs/zh-CN/architecture.md) |
 | 部署指南 | 生产前端打包、Docker 与 AOT 验证 | [阅读](docs/zh-CN/deployment.md) |
 | 发布指南 | 版本管理与发布流程 | [阅读](docs/zh-CN/release-guide.md) |
+| AI 与 Agent 技能 | 推荐配合的 `using-flowkit` AI 辅助接入技能 | [domain-architecture-skills](https://github.com/huahill/domain-architecture-skills) |
 | 需求与贡献 | 仓库基线需求与本地验证命令 | [需求文档](docs/requirements.md) · [贡献指南](docs/contributing.md) |
 
 ## 开发与验证

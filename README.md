@@ -148,6 +148,35 @@ data or changing state.
 See [Security](docs/en/security.md) for local authentication, optional OIDC or
 external identity integration, and deployment considerations.
 
+## AI & Agent Integration
+
+If your team builds or maintains FlowKit applications with AI coding agents
+(such as Claude Code, Codex, Cursor, or Antigravity), we recommend installing
+[`domain-architecture-skills`](https://github.com/huahill/domain-architecture-skills)
+and using its **`using-flowkit`** skill.
+
+`domain-architecture-skills` is an optional design- and coding-time skill plugin
+installed separately from FlowKit—it is **not** a runtime or Maven dependency.
+When activated on a downstream Java project, `using-flowkit` guides the agent
+through:
+
+- **Minimal starter selection**: picking only the required application shape
+  (`runtime` only, `admin`, `runtime + failover-redis`, or `coexist`) without
+  pulling unnecessary Admin, Security, JPA, or Redis dependencies.
+- **Spring Boot & AOT wiring**: configuring `flowkit.*` properties, reverse-proxy
+  `public-path-prefix` rewriting, `@FlowRoutePrototype` for constructor-injected
+  standalone `@Route` views under Spring Boot AOT, and `AdminModuleViewAnchor`
+  `@Uses` production frontend anchors.
+- **Module & view conventions**: declaring `AdminModule` metadata, permissions,
+  bilingual translation bundles, and `DataWorkspace` page interactions.
+- **Production guardrails**: enforcing Vaadin Aura zero-Lumo styling,
+  session-failover serialization (`transient` collaborators + `FlowBeanResolver`,
+  no plaintext secrets in Vaadin `StateNode`), and `COEXIST` cookie/namespace
+  isolation.
+
+Exact Maven coordinates, property keys, and version-specific APIs always defer
+to the FlowKit release documentation in this repository.
+
 ## Try It Locally
 
 The repository includes `flowkit-reference-app` demonstrating starter adoption
@@ -188,6 +217,7 @@ exact dependency versions.
 | Architecture | Module ownership, dependency direction, and full-replacement boundary | [Read](docs/en/architecture.md) |
 | Deployment | Production frontend bundle, Docker, and AOT verification | [Read](docs/en/deployment.md) |
 | Release Guide | Versioning and release workflow | [Read](docs/en/release-guide.md) |
+| AI & Agent Skills | Recommended `using-flowkit` agent skill for adopting FlowKit | [domain-architecture-skills](https://github.com/huahill/domain-architecture-skills) |
 | Requirements & Contributing | Repository baseline requirements and verification commands | [Requirements](docs/requirements.md) · [Contributing](docs/contributing.md) |
 
 ## Development and Verification
