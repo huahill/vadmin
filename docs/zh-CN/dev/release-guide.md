@@ -1,12 +1,12 @@
 # 发布指南
 
-VAdmin 的发布坐标为 `io.github.huahill:vadmin-spring-boot-starter`。
+FlowKit 的发布坐标为 `io.github.huahill:flowkit-admin-spring-boot-starter`。
 
 简体中文 | [English](../../en/dev/release-guide.md)
 
 ## 范围
 
-本指南定义 `0.2.0` 版本。该版本将 `vadmin-spring-boot-starter` 作为受支持的接入制品：
+本指南定义 `0.2.0` 版本。该版本将 `flowkit-admin-spring-boot-starter` 作为受支持的接入制品：
 默认外壳和主题、系统管理、模块组装，以及使用方所需的 Spring 适配器。
 
 ## Spring Boot 消费端验证
@@ -25,7 +25,7 @@ VAdmin 的发布坐标为 `io.github.huahill:vadmin-spring-boot-starter`。
 | UI | Vaadin Flow 25.3.1 | Flow 是唯一 UI 模型；不包含 Hilla、React、Vue 或 TypeScript。 |
 | 数据库与迁移 | PostgreSQL 18 Compose 基线，Flyway 13.7.0 | Testcontainers 覆盖不构成额外部署承诺。 |
 | 外观 | Aura；跟随系统/浅色/深色 | Aura 与配色方案选择共享同一套 Flow、权限、模块和 i18n 契约。 |
-| UI 语言 | `zh-CN`、`en-US` | VAdmin 与使用方模块资源都必须支持这两种语言。 |
+| UI 语言 | `zh-CN`、`en-US` | FlowKit 与使用方模块资源都必须支持这两种语言。 |
 | 外部身份 | 可选的标准 OIDC 授权码登录 | 提供商生命周期、SCIM、SAML、LDAP、MFA、租户和数据范围策略由使用方负责。 |
 
 升级 Java、Maven、Spring Boot 或 Vaadin 必须使用独立 PR，更新兼容性证据，并完成普通和生产
@@ -35,11 +35,11 @@ VAdmin 的发布坐标为 `io.github.huahill:vadmin-spring-boot-starter`。
 
 1. 将所有 `io.github.huahill` 依赖升级到相同目标版本。不得混用已发布制品和
    snapshot 同级制品。
-2. 使用 Java 25 运行使用方，并导入同一版本的 `vadmin-bom`。由它对齐 VAdmin 模块和 Vaadin 依赖；不要另外定义 Vaadin 版本或导入 `vaadin-bom`。`flow-maven-plugin` 是插件，BOM 不能管理它。插件版本必须等于该次 `vadmin-bom` 所导入的 Vaadin 平台 BOM 管理的 Flow 版本；它可能比平台版本号新一个补丁。不要把平台版本号或上表中的历史基线当作插件版本。
+2. 使用 Java 25 运行使用方，并导入同一版本的 `flowkit-bom`。由它对齐 FlowKit 模块和 Vaadin 依赖；不要另外定义 Vaadin 版本或导入 `vaadin-bom`。`flow-maven-plugin` 是插件，BOM 不能管理它。插件版本必须等于该次 `flowkit-bom` 所导入的 Vaadin 平台 BOM 管理的 Flow 版本；它可能比平台版本号新一个补丁。不要把平台版本号或上表中的历史基线当作插件版本。
 3. 在类生产数据库副本上审查 Flyway 迁移。每个迁移只执行一次，且不得改写已应用的迁移。
 4. 保持文档化模块契约：`AdminModule` 元数据、已声明权限、路由、图标 key、`zh-CN` 与
    `en-US` 资源、没有 `@Route` 的 prototype View Bean，以及一个继承 `AdminModuleViewAnchor`、为每个使用方动态 View 声明 `@Uses` 的子类。不要把这些锚点放在 Spring Boot 应用类上。
-5. 保留 VAdmin 默认外壳、主题和系统管理，除非使用方有意使用自己拥有的
+5. 保留 FlowKit 默认外壳、主题和系统管理，除非使用方有意使用自己拥有的
    `AdminHostLayout`、`AppShellConfigurator` 和样式表完全替换外壳。
 6. 保留外部提供的密钥和部署配置。更改 `APP_BOOTSTRAP_PASSWORD` 不会重置已有 `admin` 账户。
 7. 重新运行授权、语言、外观和代表性业务流测试。OIDC 使用方还必须验证已有本地账户映射。
@@ -52,7 +52,7 @@ VAdmin 的发布坐标为 `io.github.huahill:vadmin-spring-boot-starter`。
 
 - [ ] 清理有意生成的制品后，`git status --short` 为空。
 - [ ] `git diff --check` 没有输出。
-- [ ] README、架构、快速开始、扩展和发布指南一致说明：`vadmin` 提供默认
+- [ ] README、架构、快速开始、扩展和发布指南一致说明：`flowkit-admin` 提供默认
   外壳、主题和系统管理。
 - [ ] 当前指南不包含已移除的示例领域引用，也不声称普通使用方必须提供外壳或默认
   `AdminHostLayout`。
@@ -65,13 +65,13 @@ VAdmin 的发布坐标为 `io.github.huahill:vadmin-spring-boot-starter`。
 ./mvnw -B -ntp verify
 ./mvnw -B -ntp -Pproduction verify
 docker compose --env-file .env.example config
-docker build -t vadmin:0.6.1 .
+docker build -t flowkit:1.0.0 .
 ```
 
 - [ ] 两条 Maven 命令均以 `BUILD SUCCESS` 结束。
 - [ ] 单元、架构、Testcontainers、OIDC、基线浏览器和视觉 profile 浏览器套件均为零 failures、
   零 errors。
-- [ ] 生产输出包含 VAdmin 系统页面和使用方动态模块路由，且不依赖 Vaadin 开发服务器。
+- [ ] 生产输出包含 FlowKit 系统页面和使用方动态模块路由，且不依赖 Vaadin 开发服务器。
 - [ ] Compose 配置渲染时没有未解析变量。
 - [ ] 镜像以非 root 运行时启动，并使用外部凭据连接全新的 PostgreSQL 18 服务。
 - [ ] 评审者登录后切换语言和浅色/深色，打开 Users、Roles、Permissions 和 Audit，再确认
@@ -130,13 +130,13 @@ annotated tag，且准确指向已验证的发布提交。
 Central 会拒绝 model `4.1.0` 构建 POM。
 
 ```bash
-scripts/generate-maven3-publication-tree.sh /tmp/vadmin-maven3-publication
-cd /tmp/vadmin-maven3-publication
+scripts/generate-maven3-publication-tree.sh /tmp/flowkit-maven3-publication
+cd /tmp/flowkit-maven3-publication
 mvn -B -T 1 -Pproduction,release -DskipTests -DskipITs deploy
 ```
 
 该 profile 会等待 Central Portal 发布完成。然后在干净的使用方项目中确认
-`io.github.huahill:vadmin-spring-boot-starter:0.2.0` 可以解析。
+`io.github.huahill:flowkit-admin-spring-boot-starter:0.2.0` 可以解析。
 
 ## SNAPSHOT 发布
 

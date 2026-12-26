@@ -1,10 +1,10 @@
 # Theme Policy
 
-VAdmin publication coordinate: `io.github.huahill:vadmin-spring-boot-starter`.
+FlowKit publication coordinate: `io.github.huahill:flowkit-admin-spring-boot-starter`.
 
 English | [简体中文](../../zh-CN/dev/theme-tokens.md)
 
-`vadmin` owns the default Vaadin Flow shell. Its
+`flowkit-admin` owns the default Vaadin Flow shell. Its
 `DefaultApplicationShell` loads Aura with `@StyleSheet(Aura.STYLESHEET)`.
 Normal consumers and business modules do not define a competing shell or global
 theme.
@@ -18,10 +18,10 @@ preference, Light, and Dark choices.
 
 The shell does not override App Layout, Grid, fields, buttons, dialogs,
 overlays, or notifications. Aura's standard sizing is retained without a
-VAdmin density setting. Do not mix `--lumo-*` properties into shared patterns
+FlowKit density setting. Do not mix `--lumo-*` properties into shared patterns
 or business CSS.
 
-Use `AdminIconName` and `AdminIconCatalog` from `vadmin-flow` for standard
+Use `AdminIconName` and `AdminIconCatalog` from `flowkit-flow` for standard
 navigation icons. Do not ship a competing icon language from a business module.
 
 ## Business Module CSS
@@ -40,7 +40,7 @@ Keep CSS scoped to a module-owned component class:
 
 Do not hard-code a competing brand color, replace global page backgrounds, ship
 arbitrary global selectors, or target Flow overlay and Grid internals. Use the
-shared `vadmin-flow` page patterns and normal Vaadin state APIs.
+shared `flowkit-flow` page patterns and normal Vaadin state APIs.
 
 ## Full Shell Replacement
 

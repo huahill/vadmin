@@ -109,7 +109,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          central_pom_url="https://repo.maven.apache.org/maven2/io/github/huahill/vadmin-spring-boot-starter/${RELEASE_VERSION}/vadmin-spring-boot-starter-${RELEASE_VERSION}.pom"
+          central_pom_url="https://repo.maven.apache.org/maven2/io/github/huahill/flowkit-admin-spring-boot-starter/${RELEASE_VERSION}/flowkit-admin-spring-boot-starter-${RELEASE_VERSION}.pom"
           central_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' --head "${central_pom_url}")"
           case "${central_status}" in
             200) echo "already_published=true" >> "${GITHUB_OUTPUT}" ;;
@@ -148,7 +148,7 @@ jobs:
           generator="${RUNNER_TEMP}/generate-maven3-publication-tree.sh"
           git show origin/main:scripts/generate-maven3-publication-tree.sh > "${generator}"
           chmod +x "${generator}"
-          publication_tree="${RUNNER_TEMP}/vadmin-maven3-publication-tree"
+          publication_tree="${RUNNER_TEMP}/flowkit-maven3-publication-tree"
           bash "${generator}" "${publication_tree}" "${GITHUB_WORKSPACE}"
           python3 -c 'import textwrap; exec(textwrap.dedent("""
           import sys
@@ -190,7 +190,7 @@ jobs:
           set -euo pipefail
           cd "${{ steps.maven_3_tree.outputs.path }}"
           "${{ steps.maven_3.outputs.executable }}" -B -T 1 -Pproduction,release -DskipTests -DskipITs deploy \
-            "-DaltDeploymentRepository=central::file:${RUNNER_TEMP}/vadmin-release-deployment" \
+            "-DaltDeploymentRepository=central::file:${RUNNER_TEMP}/flowkit-release-deployment" \
             -Dgpg.passphrase="${MAVEN_GPG_PASSPHRASE}" 2>&1 | tee "${GITHUB_WORKSPACE}/central-deploy.log"
           deployment_id="$(sed -nE 's/.*deploymentId: ([[:alnum:]-]+).*/\1/p' "${GITHUB_WORKSPACE}/central-deploy.log" | tail -n 1)"
           if [[ -z "${deployment_id}" ]]; then
@@ -206,7 +206,7 @@ jobs:
           RELEASE_VERSION: ${{ steps.release_source.outputs.version }}
         run: |
           set -euo pipefail
-          printf 'Maven Central already contains io.github.huahill:vadmin-spring-boot-starter:%s. Deployment was not retried.\n' \
+          printf 'Maven Central already contains io.github.huahill:flowkit-admin-spring-boot-starter:%s. Deployment was not retried.\n' \
             "${RELEASE_VERSION}" > central-deploy.log
 
       - name: Verify Maven Central publication
@@ -216,7 +216,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          central_pom_url="https://repo.maven.apache.org/maven2/io/github/huahill/vadmin-spring-boot-starter/${RELEASE_VERSION}/vadmin-spring-boot-starter-${RELEASE_VERSION}.pom"
+          central_pom_url="https://repo.maven.apache.org/maven2/io/github/huahill/flowkit-admin-spring-boot-starter/${RELEASE_VERSION}/flowkit-admin-spring-boot-starter-${RELEASE_VERSION}.pom"
           for attempt in $(seq 1 40); do
             central_status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' --head \
               --connect-timeout 5 --max-time 5 "${central_pom_url}")"
@@ -234,7 +234,7 @@ jobs:
             sleep 10
           done
 
-          echo "Maven Central did not expose vadmin-spring-boot-starter:${RELEASE_VERSION} within 10 minutes." >&2
+          echo "Maven Central did not expose flowkit-admin-spring-boot-starter:${RELEASE_VERSION} within 10 minutes." >&2
           exit 1
 
       - name: Verify Maven Central consumer resolution
@@ -245,12 +245,12 @@ jobs:
           # Resolve outside the Maven 4.1 checkout. A Maven 3 executable in
           # this directory tries to parse the reactor before downloading the
           # published artifact.
-          consumer_dir="${RUNNER_TEMP}/vadmin-central-consumer"
+          consumer_dir="${RUNNER_TEMP}/flowkit-central-consumer"
           mkdir -p "${consumer_dir}"
           cd "${consumer_dir}"
           "${GITHUB_WORKSPACE}/mvnw" -B -ntp -Dmaven.repo.local="${consumer_dir}/repository" \
             org.apache.maven.plugins:maven-dependency-plugin:3.8.1:get \
-            -Dartifact="io.github.huahill:vadmin-spring-boot-starter:${RELEASE_VERSION}"
+            -Dartifact="io.github.huahill:flowkit-admin-spring-boot-starter:${RELEASE_VERSION}"
 
       - name: Capture Maven Central deployment details
         if: always()
@@ -262,7 +262,7 @@ jobs:
           {
             echo "release_version=${RELEASE_VERSION}"
             echo "central_repository_group=io.github.huahill"
-            echo "central_repository_artifact=vadmin-spring-boot-starter"
+            echo "central_repository_artifact=flowkit-admin-spring-boot-starter"
             echo "central_repository_published=${{ steps.central_publication_complete.outputs.published }}"
             echo
             if [[ -f central-deploy.log ]]; then

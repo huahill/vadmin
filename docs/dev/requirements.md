@@ -1,13 +1,13 @@
-# VAdmin - Requirements
+# FlowKit - Requirements
 
-VAdmin publication coordinate: `io.github.huahill:vadmin-spring-boot-starter`.
+FlowKit publication coordinate: `io.github.huahill:flowkit-admin-spring-boot-starter`.
 
 Status: Draft 0.1  
 Date: 2026-08-04
 
 ## 1. Product Definition
 
-VAdmin is a production-oriented administration baseline for Java teams that
+FlowKit is a production-oriented administration baseline for Java teams that
 build internal business web applications. It is based on Vaadin Flow and offers
 a consistent application shell, security baseline, common business interaction
 patterns, operational defaults, and a runnable reference application.
@@ -34,7 +34,7 @@ development teams.
 1. A developer can start the reference application locally with a documented
    command and replace the example business module without rebuilding shared
    infrastructure.
-2. VAdmin provides coherent, secure-by-default patterns for authentication,
+2. FlowKit provides coherent, secure-by-default patterns for authentication,
    authorization, navigation, auditing, CRUD, error handling, and deployment.
 3. Reusable modules have Java and Vaadin Flow dependencies only, except where a
    deliberately defined adapter boundary is required.
@@ -159,7 +159,7 @@ development teams.
 - Audience: Java development teams; frontend developers are not a target user.
 - UI programming model: Vaadin Flow.
 - Release-1 UI boundary: Vaadin Flow only; a Hilla adapter is a possible future
-  extension, not a dependency of VAdmin.
+  extension, not a dependency of FlowKit.
 - Release-1 runtime: Spring Boot only.
 - Reference-application production database: PostgreSQL.
 - Database migration: Flyway with versioned SQL migrations.

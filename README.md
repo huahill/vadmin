@@ -1,28 +1,28 @@
-# VAdmin
+# FlowKit
 
 English | [简体中文](README.zh-CN.md)
 
 **Build your admin application in Java.**
 
-VAdmin is a batteries-included administration framework for Spring Boot and
+FlowKit is a batteries-included administration framework for Spring Boot and
 [Vaadin Flow](https://vaadin.com/docs/latest/flow). It brings authentication,
 role-based access control, user management, audit logs, and a responsive
 application shell to your Java application.
 
 Start with a working admin interface, then add your business features using
-Java views and Spring services. VAdmin provides the shared navigation and
+Java views and Spring services. FlowKit provides the shared navigation and
 page patterns, so your team can focus on the workflows that matter to your
 business.
 
-## Why VAdmin?
+## Why FlowKit?
 
 Internal tools often need the same foundation: authentication, navigation,
 access control, user administration, audit trails, and consistent ways to
 browse and edit data. Rebuilding these for every application takes time away
 from the business workflows your team needs to deliver.
 
-VAdmin provides that foundation as Maven dependencies. Your application owns
-its domain logic and business views; VAdmin supplies the shared administration
+FlowKit provides that foundation as Maven dependencies. Your application owns
+its domain logic and business views; FlowKit supplies the shared administration
 experience. Business pages use Vaadin Flow's server-side Java programming
 model and can call your Spring services directly. Vaadin's tooling builds the
 frontend resources for production.
@@ -39,12 +39,12 @@ frontend resources for production.
 | Language and appearance | English and Simplified Chinese, the Vaadin Aura theme, and system, light, and dark color schemes. |
 | Operational diagnostics | Request correlation IDs and RFC 9457 Problem Details for HTTP errors. |
 
-Use VAdmin for internal tools, operations consoles, and business administration
+Use FlowKit for internal tools, operations consoles, and business administration
 applications where your team already works with Java and Spring Boot.
 
-## Your Application and VAdmin
+## Your Application and FlowKit
 
-| Your application contributes | VAdmin provides |
+| Your application contributes | FlowKit provides |
 | --- | --- |
 | Domain logic, Spring services, and business commands | Shared identity, authorization, and audit contracts. |
 | Java business views built with the shared Flow patterns | The application shell, navigation, and system administration pages. |
@@ -54,9 +54,9 @@ applications where your team already works with Java and Spring Boot.
 Normal adoption starts with the default product shell. Configure its display
 name and contribute business modules as your application grows.
 
-## Add VAdmin to Your Application
+## Add FlowKit to Your Application
 
-Import `vadmin-bom` and add `vadmin-spring-boot-starter` to your Spring Boot
+Import `flowkit-bom` and add `flowkit-admin-spring-boot-starter` to your Spring Boot
 application. The starter provides the default shell and system administration;
 you contribute your business pages as Java views and `AdminModule` beans.
 
@@ -78,7 +78,7 @@ AdminModule inventoryModule() {
 }
 ```
 
-Register `InventoryView` as a prototype-scoped Spring bean. VAdmin registers
+Register `InventoryView` as a prototype-scoped Spring bean. FlowKit registers
 its route from the module metadata; the view does not declare `@Route`.
 Provide the module's translation resources and an anchor for the production
 frontend build:
@@ -103,19 +103,34 @@ See [Getting Started](docs/en/user/getting-started.md) for dependencies and
 database setup, and [Modules](docs/en/user/modules.md) for the complete example,
 imports, view registration, translations, and production anchor requirements.
 
+## Starters and Dependency Combinations
+
+FlowKit 1.0 ships a single BOM (`flowkit-bom`) and modular starters so standalone
+frontend applications, single-replica admin applications, and coexisting multi-replica
+deployments each pull only what they need:
+
+| Application shape | Dependencies (aligned via `flowkit-bom`) | Dependency boundary |
+| --- | --- | --- |
+| **Admin console (single replica)** | `flowkit-admin-spring-boot-starter` | Includes lightweight runtime (gateway prefix rewriting & AOT support), **zero Redis** |
+| **Standalone Flow frontend (multi-replica)** | `flowkit-runtime-spring-boot-starter` + `flowkit-failover-redis-spring-boot-starter` | **Zero** Admin shell, Spring Security, JPA/Flyway, or IAM tables |
+| **Coexisting Admin + Frontend (multi-replica)** | `flowkit-admin-spring-boot-starter` + `flowkit-failover-redis-spring-boot-starter` | Serializable built-in system views + scope-isolated Redis failover cookies |
+
 ## Architecture
 
-VAdmin separates the administration product, runtime integration, and reusable
-contracts and use cases. The default shell belongs to VAdmin; the reference
-application demonstrates how a normal application consumes it.
+FlowKit separates the shared Flow runtime, optional fenced Redis failover,
+administration product, and reusable contracts/use cases. The default shell belongs
+to FlowKit; the reference application demonstrates how a normal application consumes it.
 
 | Area | Modules and responsibilities |
 | --- | --- |
-| Consumer integration | `vadmin-spring-boot-starter` aggregates default capabilities; `vadmin-bom` aligns VAdmin and Vaadin dependencies. |
-| Administration product | `vadmin` owns the default shell, global utilities, and system administration pages. |
-| Spring Boot integration | `vadmin-spring-flow` assembles modules; `vadmin-spring-security` integrates authentication; `vadmin-spring-boot` handles request correlation and HTTP errors. |
-| Persistence | `vadmin-spring-jpa` provides default IAM and audit storage; `vadmin-spring-jdbc` is an opt-in IAM adapter for host-managed schemas. |
-| Reusable core | `vadmin-contracts` defines contracts; `vadmin-platform` implements RBAC use cases and ports; `vadmin-flow` provides Vaadin Flow patterns, navigation metadata, and view guards. |
+| Consumer BOM | `flowkit-bom` aligns published FlowKit modules and the Vaadin line (never manages Spring Boot). |
+| Shared runtime | `flowkit-spring-runtime` + `flowkit-runtime-spring-boot-starter`: reverse-proxy public path prefix rewriting (`flowkit.web.public-path-prefix.*`), Spring Boot AOT standalone `@Route` prototype bean support, and deserialization bean resolution. Zero Admin, Security, JPA, or Redis dependencies. |
+| Opt-in HA failover | `flowkit-spring-failover-redis` + `flowkit-failover-redis-spring-boot-starter`: Lua-fenced Redis session takeover (`flowkit.session-failover.*`), slow-request lease renewal, cross-version envelope degradation, static asset lock bypass, and pluggable `SessionScopeMatcher` with cookie/namespace isolation. Zero Admin, Security, or JPA dependencies. |
+| Administration starter | `flowkit-admin-spring-boot-starter` aggregates `flowkit-runtime-spring-boot-starter`, `flowkit-admin`, security, JPA, Boot, and Flow adapters (zero Redis, zero JDBC). |
+| Administration product | `flowkit-admin` owns the default shell, global utilities, and serializable system administration pages (Users, Roles, Permissions, Audit, External Grants). |
+| Spring Boot integration | `flowkit-spring-flow` assembles modules; `flowkit-spring-security` integrates authentication; `flowkit-spring-boot` handles request correlation and HTTP errors. |
+| Persistence | `flowkit-spring-jpa` provides default IAM and audit storage; `flowkit-spring-jdbc` is an opt-in IAM adapter for host-managed schemas. |
+| Reusable core | `flowkit-contracts` defines contracts; `flowkit-platform` implements RBAC use cases and ports; `flowkit-flow` provides Vaadin Flow patterns, navigation metadata, and view guards. |
 
 The contracts, platform, and Flow modules do not depend on Spring or Jakarta
 Persistence. The Flow module uses Vaadin Flow. Architecture tests enforce
@@ -130,7 +145,7 @@ Business modules declare permission codes such as `inventory:item:read` and
 `inventory:item:update`. These declarations form the permission catalog;
 administrators assign permissions to roles and roles to users.
 
-VAdmin filters navigation and checks access to registered page routes.
+FlowKit filters navigation and checks access to registered page routes.
 `PermissionProtectedView` also offers a permission check before entering a
 view. Business services and commands must enforce authorization before
 reading protected data or changing state; hiding navigation or a button does
@@ -142,7 +157,7 @@ OIDC integration, authorization changes, and deployment considerations.
 ## Try It Locally
 
 The repository includes a reference application that demonstrates adopting
-VAdmin in a Spring Boot application. With Docker installed, run these commands
+FlowKit in a Spring Boot application. With Docker installed, run these commands
 from your checkout:
 
 ```bash
@@ -161,7 +176,7 @@ as a consuming application.
 
 ## Technology
 
-VAdmin uses Java 25, Spring Boot 4.x and Vaadin Flow 25.x.
+FlowKit uses Java 25, Spring Boot 4.x and Vaadin Flow 25.x.
 See the [Spring Boot compatibility matrix](docs/en/user/getting-started.md#spring-boot-compatibility)
 for the exact consumer versions covered by CI.
 The default interface uses Vaadin Aura. The reference application uses
@@ -198,12 +213,12 @@ See the [root POM](pom.xml) for exact dependency versions.
 ./mvnw -B -ntp verify
 ./mvnw -B -ntp -Pproduction verify
 docker compose --env-file .env.example config
-docker build -t vadmin:local .
+docker build -t flowkit:local .
 ```
 
 ## License
 
-VAdmin is licensed under the [Apache License 2.0](LICENSE).
+FlowKit is licensed under the [Apache License 2.0](LICENSE).
 
 Vaadin is a trademark of Vaadin Ltd. This project is not affiliated with,
 sponsored by, or endorsed by Vaadin Ltd.

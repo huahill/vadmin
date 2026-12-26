@@ -5,12 +5,12 @@
     <modelVersion>4.1.0</modelVersion>
 
     <groupId>io.github.huahill</groupId>
-    <artifactId>vadmin-parent</artifactId>
-    <version>0.6.2-SNAPSHOT</version>
+    <artifactId>flowkit-parent</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
 
-    <name>VAdmin</name>
-    <description>A Java-first, framework-neutral administration baseline for Vaadin Flow with a first-class Spring Boot runtime.</description>
+    <name>FlowKit</name>
+    <description>Unified Vaadin Flow suite for Spring Boot with a shared lightweight runtime, opt-in fenced Redis failover, and an opinionated administration baseline.</description>
     <url>https://github.com/huahill/vadmin</url>
 
     <licenses>
@@ -29,8 +29,8 @@
     </developers>
 
     <scm>
-        <connection>scm:git:git://github.com/huahill/vadmin.git</connection>
-        <developerConnection>scm:git:ssh://git@github.com/huahill/vadmin.git</developerConnection>
+        <connection>scm:git:git://github.com/huahill/flowkit.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/huahill/flowkit.git</developerConnection>
         <url>https://github.com/huahill/vadmin</url>
         <tag>HEAD</tag>
     </scm>
@@ -56,17 +56,17 @@
     </properties>
 
     <subprojects>
-        <subproject>vadmin-contracts</subproject>
-        <subproject>vadmin-platform</subproject>
-        <subproject>vadmin-flow</subproject>
-        <subproject>vadmin-spring</subproject>
-        <subproject>vadmin-bom</subproject>
-        <subproject>vadmin-reference-app</subproject>
+        <subproject>flowkit-contracts</subproject>
+        <subproject>flowkit-platform</subproject>
+        <subproject>flowkit-flow</subproject>
+        <subproject>flowkit-spring</subproject>
+        <subproject>flowkit-bom</subproject>
+        <subproject>flowkit-reference-app</subproject>
     </subprojects>
 
     <!--
-        Importers of vadmin-bom inherit this section through the parent POM.
-        Keep it to Vaadin and the published VAdmin modules. Spring Boot,
+        Importers of flowkit-bom inherit this section through the parent POM.
+        Keep it to Vaadin and the published FlowKit modules. Spring Boot,
         Testcontainers, and Flyway are internal build lines and belong on the
         modules that use them.
     -->
@@ -81,52 +81,72 @@
             </dependency>
             <dependency>
                 <groupId>io.github.huahill</groupId>
-                <artifactId>vadmin-contracts</artifactId>
+                <artifactId>flowkit-contracts</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.github.huahill</groupId>
-                <artifactId>vadmin-platform</artifactId>
+                <artifactId>flowkit-platform</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.github.huahill</groupId>
-                <artifactId>vadmin-flow</artifactId>
+                <artifactId>flowkit-flow</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.github.huahill</groupId>
-                <artifactId>vadmin-spring-security</artifactId>
+                <artifactId>flowkit-spring-runtime</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.github.huahill</groupId>
-                <artifactId>vadmin-spring-jpa</artifactId>
+                <artifactId>flowkit-runtime-spring-boot-starter</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.github.huahill</groupId>
-                <artifactId>vadmin-spring-jdbc</artifactId>
+                <artifactId>flowkit-spring-failover-redis</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.github.huahill</groupId>
-                <artifactId>vadmin-spring-boot</artifactId>
+                <artifactId>flowkit-failover-redis-spring-boot-starter</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.github.huahill</groupId>
-                <artifactId>vadmin-spring-flow</artifactId>
+                <artifactId>flowkit-spring-security</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.github.huahill</groupId>
-                <artifactId>vadmin</artifactId>
+                <artifactId>flowkit-spring-jpa</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.github.huahill</groupId>
-                <artifactId>vadmin-spring-boot-starter</artifactId>
+                <artifactId>flowkit-spring-jdbc</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.huahill</groupId>
+                <artifactId>flowkit-spring-boot</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.huahill</groupId>
+                <artifactId>flowkit-spring-flow</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.huahill</groupId>
+                <artifactId>flowkit-admin</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.huahill</groupId>
+                <artifactId>flowkit-admin-spring-boot-starter</artifactId>
                 <version>${project.version}</version>
             </dependency>
         </dependencies>
@@ -251,14 +271,14 @@
         Dependabot reads this root POM only. It does not recurse through Maven 4
         subprojects, and an inferred empty parent hides properties from it.
         This profile stays inactive, so these internal lines are visible to
-        dependency updates without being exported through vadmin-bom.
+        dependency updates without being exported through flowkit-bom.
     -->
     <profiles>
         <profile>
             <id>dependency-updates</id>
             <activation>
                 <property>
-                    <name>vadmin.dependencyUpdateScan</name>
+                    <name>flowkit.dependencyUpdateScan</name>
                     <value>true</value>
                 </property>
             </activation>

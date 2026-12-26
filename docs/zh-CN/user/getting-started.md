@@ -5,28 +5,28 @@
 向已有的 Spring Boot 应用添加一个依赖并启动，即可获得：引导管理员登录、
 按权限过滤的导航、默认外壳与主题、Users/Roles/Permissions/Audit 系统管理模块、
 `zh-CN` 与 `en-US` 语言以及浅色/深色配色方案。你不需要构建布局、
-主题或系统页面——VAdmin 提供了它们。
+主题或系统页面——FlowKit 提供了它们。
 
 ## 前置条件
 
 - 基于 Java 25 的 Spring Boot 应用。
-- 不需要另外声明 Vaadin 版本。下面的 `vadmin-bom` 会带入与这版 VAdmin 一起验证过的 Vaadin Flow。
+- 不需要另外声明 Vaadin 版本。下面的 `flowkit-bom` 会带入与这版 FlowKit 一起验证过的 Vaadin Flow。
 
-如果你的应用尚未使用 Vaadin Flow，starter 会传递引入。VAdmin 不包含 Hilla、
+如果你的应用尚未使用 Vaadin Flow，starter 会传递引入。FlowKit 不包含 Hilla、
 React 或 TypeScript。
 
 默认的本地 IAM（Users、Roles、Permissions、Audit）需要 PostgreSQL 数据库——
-VAdmin 通过 Flyway 管理自己的表结构。如果你的应用已经使用 PostgreSQL，直接指向
-它（第 2 步）。如果你自带身份与授权，用 `vadmin.local-iam.enabled=false` 关闭
+FlowKit 通过 Flyway 管理自己的表结构。如果你的应用已经使用 PostgreSQL，直接指向
+它（第 2 步）。如果你自带身份与授权，用 `flowkit.local-iam.enabled=false` 关闭
 本地 IAM，则不需要数据库。
 
 ## Spring Boot 兼容性
 
 沿用应用自己的 Spring Boot 父项目或依赖管理，由它选择 Spring Framework 和 Spring Security
-版本。`vadmin-bom` 负责统一 VAdmin 和 Vaadin 版本。无需为匹配 VAdmin 的构建环境单独覆盖各个 Spring 依赖。
+版本。`flowkit-bom` 负责统一 FlowKit 和 Vaadin 版本。无需为匹配 FlowKit 的构建环境单独覆盖各个 Spring 依赖。
 
-[Verify 工作流](../../../.github/workflows/verify.yml) 构建一次 VAdmin，再让独立的 Java 25
-应用分别导入下列 Boot BOM，使用同一套 VAdmin JAR 验证。
+[Verify 工作流](../../../.github/workflows/verify.yml) 构建一次 FlowKit，再让独立的 Java 25
+应用分别导入下列 Boot BOM，使用同一套 FlowKit JAR 验证。
 
 | Spring Boot | Spring Framework | Spring Security |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ VAdmin 通过 Flyway 管理自己的表结构。如果你的应用已经使用 P
 
 ## 1. 添加依赖
 
-导入 BOM 后再声明 starter。`${vadmin.version}` 是使用方需要写的唯一版本；不要再定义
+导入 BOM 后再声明 starter。`${flowkit.version}` 是使用方需要写的唯一版本；不要再定义
 `vaadin.version`，也不要自己导入 `vaadin-bom`。
 
 ```xml
@@ -49,8 +49,8 @@ VAdmin 通过 Flyway 管理自己的表结构。如果你的应用已经使用 P
   <dependencies>
     <dependency>
       <groupId>io.github.huahill</groupId>
-      <artifactId>vadmin-bom</artifactId>
-      <version>${vadmin.version}</version>
+      <artifactId>flowkit-bom</artifactId>
+      <version>${flowkit.version}</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -60,16 +60,16 @@ VAdmin 通过 Flyway 管理自己的表结构。如果你的应用已经使用 P
 <dependencies>
   <dependency>
     <groupId>io.github.huahill</groupId>
-    <artifactId>vadmin-spring-boot-starter</artifactId>
+    <artifactId>flowkit-admin-spring-boot-starter</artifactId>
   </dependency>
 </dependencies>
 ```
 
-如果应用显式声明了 `@EnableVaadin`，请加入 VAdmin 根包，让 Vaadin 发现默认外壳
+如果应用显式声明了 `@EnableVaadin`，请加入 FlowKit 根包，让 Vaadin 发现默认外壳
 与系统视图。这是 Vaadin 的路由发现要求，不是自行组装外壳：
 
 ```java
-@EnableVaadin({"com.example.inventory", "io.github.huahill.vadmin"})
+@EnableVaadin({"com.example.inventory", "io.github.huahill.flowkit"})
 @SpringBootApplication
 public class InventoryApplication {
 }
@@ -90,8 +90,8 @@ public class InventoryApplication {
 
 ## 2. 指向你的 PostgreSQL
 
-VAdmin 使用标准 Spring Boot 数据源。如果你的应用已经配置了 PostgreSQL，无需额外
-的数据库设置——VAdmin 通过 Flyway 管理自己的表，与你已有的迁移并列运行：
+FlowKit 使用标准 Spring Boot 数据源。如果你的应用已经配置了 PostgreSQL，无需额外
+的数据库设置——FlowKit 通过 Flyway 管理自己的表，与你已有的迁移并列运行：
 
 ```yaml
 spring:
@@ -106,7 +106,7 @@ spring:
     locations: classpath:db/migration
 ```
 
-使用方的迁移应与 VAdmin 自身的迁移放在不同位置，且不得改写已进入任何环境的
+使用方的迁移应与 FlowKit 自身的迁移放在不同位置，且不得改写已进入任何环境的
 迁移。迁移操作见[部署与运维](deployment.md)。
 
 ## 3. 启动应用
@@ -124,7 +124,7 @@ APP_BOOTSTRAP_PASSWORD='replace-this-secret' ./mvnw -B -ntp spring-boot:run
 可选地设置登录页和外壳中展示的产品名称，无需替换布局：
 
 ```yaml
-vadmin:
+flowkit:
   brand:
     name: 库存运营台
 ```

@@ -2,21 +2,21 @@
 
 English | [简体中文](../../zh-CN/user/deployment.md)
 
-VAdmin is a regular Spring Boot library — deploy your application the way you
-already do. This guide covers the VAdmin-specific concerns to check before
+FlowKit is a regular Spring Boot library — deploy your application the way you
+already do. This guide covers the FlowKit-specific concerns to check before
 production.
 
 ## Database
 
-VAdmin manages its own tables through Flyway and validates them with
+FlowKit manages its own tables through Flyway and validates them with
 `ddl-auto: validate`. Make sure your production PostgreSQL is reachable and
 that Flyway can run before Hibernate initializes.
 
 ```yaml
 spring:
   datasource:
-    url: jdbc:postgresql://db.example:5432/vadmin
-    username: vadmin
+    url: jdbc:postgresql://db.example:5432/flowkit
+    username: flowkit
     password: ${DATABASE_PASSWORD}
   jpa:
     hibernate:
@@ -43,13 +43,13 @@ behavior.
 
 ## Production Frontend
 
-`vadmin-bom` manages the `flow-server-production-mode` version. A Maven BOM
+`flowkit-bom` manages the `flow-server-production-mode` version. A Maven BOM
 cannot manage a plugin, so the production frontend plugin still needs an
 explicit version. Set `flow.version` to the `com.vaadin:flow-server` version
 managed by that BOM. It can be a newer Flow patch than the Vaadin platform
 number, and it is not a second Vaadin baseline for the consumer to maintain.
 
-Resolve the managed version from a module that imports `vadmin-bom`:
+Resolve the managed version from a module that imports `flowkit-bom`:
 
 ```bash
 ./mvnw dependency:tree -Dincludes=com.vaadin:flow-server
@@ -57,7 +57,7 @@ Resolve the managed version from a module that imports `vadmin-bom`:
 
 ```xml
 <properties>
-  <!-- The com.vaadin:flow-server version managed by vadmin-bom. -->
+  <!-- The com.vaadin:flow-server version managed by flowkit-bom. -->
   <flow.version><!-- resolved Flow version --></flow.version>
 </properties>
 <profile>
@@ -91,16 +91,16 @@ Resolve the managed version from a module that imports `vadmin-bom`:
 ## Container
 
 If you containerize your application, use a JRE base image and run as a
-non-root user. VAdmin itself does not require any special container
+non-root user. FlowKit itself does not require any special container
 configuration — it is a standard Spring Boot fat JAR.
 
-For reference, the VAdmin repository `Dockerfile` builds with a JDK stage and
+For reference, the FlowKit repository `Dockerfile` builds with a JDK stage and
 runs the final image on a JRE as UID `10001` with `SPRING_PROFILES_ACTIVE=prod`.
 You can use it as a template for your own Dockerfile.
 
 ## Backup And Recovery
 
-VAdmin persists access-control and audit data in PostgreSQL. A restore must
+FlowKit persists access-control and audit data in PostgreSQL. A restore must
 include the database and its Flyway schema history. If your business modules
 store files or other external data, document and rehearse their backup and
 recovery separately before switching production.

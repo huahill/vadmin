@@ -43,10 +43,10 @@ jobs:
         run: ./mvnw -B -ntp -Pproduction verify
 
       - name: Build container image
-        run: docker build -t vadmin:ci .
+        run: docker build -t flowkit:ci .
 
   consumer-artifacts:
-    name: Build VAdmin once for downstream tests
+    name: Build FlowKit once for downstream tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -60,7 +60,7 @@ jobs:
         run: bash scripts/verify-boot-consumer.sh "$RUNNER_TEMP/repository" build
       - uses: actions/upload-artifact@v7.0.2
         with:
-          name: vadmin-consumer-artifacts
+          name: flowkit-consumer-artifacts
           path: ${{ runner.temp }}/repository/io/github/huahill
           if-no-files-found: error
           retention-days: 1
@@ -83,7 +83,7 @@ jobs:
           cache: maven
       - uses: actions/download-artifact@v8.0.2
         with:
-          name: vadmin-consumer-artifacts
+          name: flowkit-consumer-artifacts
           path: ${{ runner.temp }}/repository/io/github/huahill
       - name: Run the standalone consumer with PostgreSQL
         run: bash scripts/verify-boot-consumer.sh "$RUNNER_TEMP/repository" "${{ matrix.boot }}"

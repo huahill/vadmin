@@ -2,9 +2,9 @@
 
 English | [简体中文](../../zh-CN/user/modules.md)
 
-VAdmin ships a complete administration shell out of the box. You add
+FlowKit ships a complete administration shell out of the box. You add
 business pages by declaring a module — a small Spring configuration that
-tells VAdmin the page routes, permissions, translations, and view beans. No
+tells FlowKit the page routes, permissions, translations, and view beans. No
 shell, layout, or theme work is needed.
 
 ## Declare A Module
@@ -16,11 +16,11 @@ This example adds an `inventory` page with read permission:
 package com.example.inventory;
 
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import io.github.huahill.vadmin.contracts.auth.PermissionCode;
-import io.github.huahill.vadmin.flow.navigation.AdminMessageBundle;
-import io.github.huahill.vadmin.flow.navigation.AdminModule;
-import io.github.huahill.vadmin.flow.navigation.AdminNavigationGroup;
-import io.github.huahill.vadmin.flow.navigation.AdminPage;
+import io.github.huahill.flowkit.contracts.auth.PermissionCode;
+import io.github.huahill.flowkit.flow.navigation.AdminMessageBundle;
+import io.github.huahill.flowkit.flow.navigation.AdminModule;
+import io.github.huahill.flowkit.flow.navigation.AdminNavigationGroup;
+import io.github.huahill.flowkit.flow.navigation.AdminPage;
 import java.util.List;
 import java.util.Set;
 import org.springframework.context.annotation.Bean;
@@ -64,7 +64,7 @@ Key points:
 - **Page** declares a route (`inventory/items`), a required permission,
   an icon key, and translation keys for title and intent — all prefixed with
   the module ID.
-- **View** is a Spring bean (prototype scope) with no `@Route`. VAdmin
+- **View** is a Spring bean (prototype scope) with no `@Route`. FlowKit
   registers the route from the page metadata and checks the permission
   before the view is constructed.
 - **Permission** appears in both the page and the module's permission set.
@@ -93,7 +93,7 @@ inventory.items.title=库存项目
 inventory.items.intent=查看库存和可用性
 ```
 
-VAdmin merges your translations with its own, so both the shell and your
+FlowKit merges your translations with its own, so both the shell and your
 module render in the user's selected locale. In your view, resolve text with
 `getTranslation(page.titleKey())` rather than hard-coding labels.
 
@@ -109,7 +109,7 @@ public final class InventoryFrontendAnchor extends AdminModuleViewAnchor {
 }
 ```
 
-Do not put those annotations on the application class, and do not register the subclass as a Spring bean or through `META-INF/services`. Flow discovers it by subtype scan. Do not add `@Route` to your view, and do not add `@Uses` for VAdmin's built-in system views — VAdmin handles those.
+Do not put those annotations on the application class, and do not register the subclass as a Spring bean or through `META-INF/services`. Flow discovers it by subtype scan. Do not add `@Route` to your view, and do not add `@Uses` for FlowKit's built-in system views — FlowKit handles those.
 
 ## Authorization
 
@@ -121,7 +121,7 @@ authoritative boundary.
 
 ## Using Shared Page Patterns
 
-VAdmin provides high-level Flow patterns for common admin workflows:
+FlowKit provides high-level Flow patterns for common admin workflows:
 `AdminPageFrame`, `PageHeader`, `PageToolbar`, and `DataWorkspace`. Use these
 for standard list/detail/edit pages instead of assembling layout primitives
 yourself. Keep any domain-specific CSS scoped to your own component class and
@@ -132,6 +132,6 @@ based on documented Vaadin component APIs.
 The default shell is intentionally all-or-nothing. Only replace it if the
 complete product boundary requires a different shell — not to tweak
 individual pages or styles. A replacement means owning the full
-`AppShellConfigurator`, stylesheets, and layout, while still using VAdmin's
+`AppShellConfigurator`, stylesheets, and layout, while still using FlowKit's
 module assembly, permissions, and route registration. Most consumers should
 keep the default shell unchanged.

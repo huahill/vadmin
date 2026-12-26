@@ -1,0 +1,4 @@
+interface:
+  display_name: "Maintain FlowKit"
+  short_description: "Guide maintenance of the FlowKit product"
+  default_prompt: "Use $maintain-flowkit to change the FlowKit product without breaking its module and shell boundaries."

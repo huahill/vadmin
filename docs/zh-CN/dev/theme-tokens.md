@@ -1,10 +1,10 @@
 # 主题策略
 
-VAdmin 的发布坐标为 `io.github.huahill:vadmin-spring-boot-starter`。
+FlowKit 的发布坐标为 `io.github.huahill:flowkit-admin-spring-boot-starter`。
 
 简体中文 | [English](../../en/dev/theme-tokens.md)
 
-`vadmin` 拥有默认的 Vaadin Flow 外壳。其 `DefaultApplicationShell` 通过
+`flowkit-admin` 拥有默认的 Vaadin Flow 外壳。其 `DefaultApplicationShell` 通过
 `@StyleSheet(Aura.STYLESHEET)` 加载 Aura。普通使用方和业务模块不得定义竞争性的
 外壳或全局主题。
 
@@ -15,10 +15,10 @@ VAdmin 的发布坐标为 `io.github.huahill:vadmin-spring-boot-starter`。
 `Page.setColorScheme()`，提供跟随系统、浅色与深色三种选择。
 
 外壳不覆写 App Layout、Grid、字段、按钮、对话框、覆盖层或通知。保留 Aura
-标准尺寸，不提供 VAdmin 密度设置。共享模式和业务 CSS 不要混用 `--lumo-*`
+标准尺寸，不提供 FlowKit 密度设置。共享模式和业务 CSS 不要混用 `--lumo-*`
 属性。
 
-标准导航图标请使用 `vadmin-flow` 提供的 `AdminIconName` 与 `AdminIconCatalog`。
+标准导航图标请使用 `flowkit-flow` 提供的 `AdminIconName` 与 `AdminIconCatalog`。
 业务模块不得另行发布一套图标语言。
 
 ## 业务模块 CSS
@@ -36,7 +36,7 @@ CSS 必须限定在模块自有的组件类之内：
 ```
 
 不要硬编码竞争性品牌色、替换全局页面背景、发布任意全局选择器，或针对
-Flow 覆盖层与 Grid 内部结构。使用共享的 `vadmin-flow` 页面模式与正常的
+Flow 覆盖层与 Grid 内部结构。使用共享的 `flowkit-flow` 页面模式与正常的
 Vaadin 状态 API。
 
 ## 完整替换外壳

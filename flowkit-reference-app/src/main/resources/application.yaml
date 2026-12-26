@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: flowkit
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/flowkit}
+    username: ${DATABASE_USERNAME:flowkit}
+    password: ${DATABASE_PASSWORD:flowkit}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+flowkit:
+  bootstrap:
+    password: ${APP_BOOTSTRAP_PASSWORD:}
+  identity:
+    oidc:
+      links: []

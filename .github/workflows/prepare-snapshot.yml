@@ -88,11 +88,11 @@ jobs:
           path = Path("pom.xml")
           text = path.read_text()
           pattern = re.compile(
-              r"(<artifactId>vadmin-parent</artifactId>\s*<version>)([^<]+)(</version>)"
+              r"(<artifactId>flowkit-parent</artifactId>\s*<version>)([^<]+)(</version>)"
           )
           match = pattern.search(text)
           if match is None:
-              raise SystemExit("Root vadmin-parent version element was not found")
+              raise SystemExit("Root flowkit-parent version element was not found")
           current_version = os.environ["CURRENT_VERSION"]
           next_version = os.environ["NEXT_VERSION"]
           if match.group(2) != current_version:

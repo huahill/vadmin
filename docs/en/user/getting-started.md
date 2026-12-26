@@ -7,30 +7,30 @@ get sign-in with a bootstrap administrator, permission-filtered navigation,
 the default shell and theme, the Users, Roles, Permissions, and Audit
 administration module, `zh-CN` and `en-US` locales, and light/dark color schemes.
 You do not need to build a layout, theme,
-or system pages — VAdmin provides them.
+or system pages — FlowKit provides them.
 
 ## Prerequisites
 
 - A Spring Boot application built with Java 25.
-- No separate Vaadin version. The `vadmin-bom` import below brings the Vaadin
-  Flow line verified with this VAdmin release.
+- No separate Vaadin version. The `flowkit-bom` import below brings the Vaadin
+  Flow line verified with this FlowKit release.
 
 If your application does not yet use Vaadin Flow, the starter brings it in
-transitively. VAdmin does not include Hilla, React, or TypeScript.
+transitively. FlowKit does not include Hilla, React, or TypeScript.
 
 The default local IAM (Users, Roles, Permissions, Audit) needs a PostgreSQL
-database — VAdmin manages its own schema through Flyway. If your application
-already uses PostgreSQL, point VAdmin at it (step 2). If you bring your own
+database — FlowKit manages its own schema through Flyway. If your application
+already uses PostgreSQL, point FlowKit at it (step 2). If you bring your own
 identity and authorization, disable local IAM with
-`vadmin.local-iam.enabled=false` and no database is required.
+`flowkit.local-iam.enabled=false` and no database is required.
 
 ## Spring Boot compatibility
 
 Keep your application's Spring Boot parent or dependency management. It selects Spring
-Framework and Spring Security. `vadmin-bom` aligns VAdmin and Vaadin. Avoid overriding
-individual Spring libraries to match the versions used to build VAdmin.
+Framework and Spring Security. `flowkit-bom` aligns FlowKit and Vaadin. Avoid overriding
+individual Spring libraries to match the versions used to build FlowKit.
 
-The [Verify workflow](../../../.github/workflows/verify.yml) builds VAdmin once and
+The [Verify workflow](../../../.github/workflows/verify.yml) builds FlowKit once and
 tests the same JARs in standalone Java 25 applications with these Boot BOMs.
 
 | Spring Boot | Spring Framework | Spring Security |
@@ -48,7 +48,7 @@ application uses. Consult the guide at the tag you consume for release-specific 
 
 ## 1. Add The Dependency
 
-Import the BOM, then declare the starter. `${vadmin.version}` is the only
+Import the BOM, then declare the starter. `${flowkit.version}` is the only
 version a consumer writes. Do not also define `vaadin.version` or import
 `vaadin-bom`.
 
@@ -57,8 +57,8 @@ version a consumer writes. Do not also define `vaadin.version` or import
   <dependencies>
     <dependency>
       <groupId>io.github.huahill</groupId>
-      <artifactId>vadmin-bom</artifactId>
-      <version>${vadmin.version}</version>
+      <artifactId>flowkit-bom</artifactId>
+      <version>${flowkit.version}</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -68,17 +68,17 @@ version a consumer writes. Do not also define `vaadin.version` or import
 <dependencies>
   <dependency>
     <groupId>io.github.huahill</groupId>
-    <artifactId>vadmin-spring-boot-starter</artifactId>
+    <artifactId>flowkit-admin-spring-boot-starter</artifactId>
   </dependency>
 </dependencies>
 ```
 
-If your application declares `@EnableVaadin` explicitly, add the VAdmin root
+If your application declares `@EnableVaadin` explicitly, add the FlowKit root
 package so Vaadin discovers the default shell and system views. This is
 Vaadin's route-discovery requirement, not custom shell composition:
 
 ```java
-@EnableVaadin({"com.example.inventory", "io.github.huahill.vadmin"})
+@EnableVaadin({"com.example.inventory", "io.github.huahill.flowkit"})
 @SpringBootApplication
 public class InventoryApplication {
 }
@@ -101,8 +101,8 @@ The production frontend plugin cannot be managed by a BOM. See
 
 ## 2. Point At Your PostgreSQL
 
-VAdmin works with a standard Spring Boot datasource. If your application
-already configures PostgreSQL, no extra database setup is needed — VAdmin
+FlowKit works with a standard Spring Boot datasource. If your application
+already configures PostgreSQL, no extra database setup is needed — FlowKit
 manages its own tables through Flyway, alongside any migrations you already
 have:
 
@@ -119,7 +119,7 @@ spring:
     locations: classpath:db/migration
 ```
 
-Keep your migrations in a location separate from VAdmin's own and never
+Keep your migrations in a location separate from FlowKit's own and never
 rewrite a migration that has reached any environment. See the
 [Deployment](deployment.md) guide for migration operations.
 
@@ -140,7 +140,7 @@ Optionally set the product name shown on the login page and in the shell without
 layout:
 
 ```yaml
-vadmin:
+flowkit:
   brand:
     name: Inventory Operations
 ```

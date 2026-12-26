@@ -1,0 +1,21 @@
+{
+  "properties": [
+    {
+      "name": "flowkit.local-iam.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Enables the built-in local IAM. System administration follows this value unless flowkit.system-admin.enabled is set explicitly. Set to false when the host provides identity and authorization beans.",
+      "defaultValue": true
+    },
+    {
+      "name": "flowkit.system-admin.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Enables the shared Users, Roles, Permissions and Audit pages. Defaults to flowkit.local-iam.enabled. Hosts may enable this with their own AdministrationStore and AccessControlRepository."
+    },
+    {
+      "name": "flowkit.local-iam.table-prefix",
+      "type": "java.lang.String",
+      "description": "Prefix for the six local IAM tables. The default flowkit becomes the physical prefix flowkit_. A blank value is rejected and does not fall back to unprefixed names. Flyway V2 renames the original tables once; the prefix is then frozen, while constraint and index names stay unchanged.",
+      "defaultValue": "flowkit"
+    }
+  ]
+}
