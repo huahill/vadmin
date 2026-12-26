@@ -11,16 +11,18 @@ Start with the narrowest useful test:
 
 | Change | Command |
 | --- | --- |
-| Contract | `./mvnw -pl flowkit-contracts test` |
-| Platform use case | `./mvnw -pl flowkit-platform test` |
-| Flow pattern, route guard, or anchor | `./mvnw -pl flowkit-flow test` |
-| Security or OIDC adapter | `./mvnw -pl flowkit-spring/flowkit-spring-security -am test` |
-| JPA adapter | `./mvnw -pl flowkit-spring/flowkit-spring-jpa -am test` |
-| JDBC adapter | `./mvnw -pl flowkit-spring/flowkit-spring-jdbc -am test` |
-| Boot error handling or correlation | `./mvnw -pl flowkit-spring/flowkit-spring-boot -am test` |
-| Module assembly or translations | `./mvnw -pl flowkit-spring/flowkit-spring-flow -am test` |
-| Default shell or system administration | `./mvnw -pl flowkit-spring/flowkit-admin -am test` |
-| Starter contents | `./mvnw -pl flowkit-spring/flowkit-admin-spring-boot-starter -am test` |
+| Contract | `./mvnw -pl flowkit-core/flowkit-contracts test` |
+| IAM use case | `./mvnw -pl flowkit-core/flowkit-iam -am test` |
+| Flow pattern, route guard, web/bean primitive, or anchor | `./mvnw -pl flowkit-core/flowkit-flow -am test` |
+| Redis failover integration core | `./mvnw -pl flowkit-integrations/flowkit-failover-redis -am test` |
+| Spring runtime or failover adapter | `./mvnw -pl flowkit-runtime/flowkit-spring/flowkit-spring-runtime,flowkit-runtime/flowkit-spring/flowkit-spring-failover-redis -am test` |
+| Security or OIDC adapter | `./mvnw -pl flowkit-runtime/flowkit-spring/flowkit-spring-security -am test` |
+| JPA adapter | `./mvnw -pl flowkit-runtime/flowkit-spring/flowkit-spring-jpa -am test` |
+| JDBC adapter | `./mvnw -pl flowkit-runtime/flowkit-spring/flowkit-spring-jdbc -am test` |
+| Boot error handling or correlation | `./mvnw -pl flowkit-runtime/flowkit-spring/flowkit-spring-boot -am test` |
+| Module assembly or translations | `./mvnw -pl flowkit-runtime/flowkit-spring/flowkit-spring-flow -am test` |
+| Default shell or system administration | `./mvnw -pl flowkit-runtime/flowkit-spring/flowkit-admin -am test` |
+| Starter contents | `./mvnw -pl flowkit-runtime/flowkit-spring/flowkit-admin-spring-boot-starter -am test` |
 | Reference app, BOM contract, or architecture rules | `./mvnw -pl flowkit-reference-app -am test` |
 | Browser or OIDC integration | `./mvnw -pl flowkit-reference-app -am verify` |
 | Release workflow contract | `bash scripts/verify-release-workflows-test.sh` |

@@ -56,10 +56,9 @@
     </properties>
 
     <subprojects>
-        <subproject>flowkit-contracts</subproject>
-        <subproject>flowkit-platform</subproject>
-        <subproject>flowkit-flow</subproject>
-        <subproject>flowkit-spring</subproject>
+        <subproject>flowkit-core</subproject>
+        <subproject>flowkit-integrations</subproject>
+        <subproject>flowkit-runtime</subproject>
         <subproject>flowkit-bom</subproject>
         <subproject>flowkit-reference-app</subproject>
     </subprojects>
@@ -86,12 +85,17 @@
             </dependency>
             <dependency>
                 <groupId>io.github.huahill</groupId>
-                <artifactId>flowkit-platform</artifactId>
+                <artifactId>flowkit-iam</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.github.huahill</groupId>
                 <artifactId>flowkit-flow</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.huahill</groupId>
+                <artifactId>flowkit-failover-redis</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

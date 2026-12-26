@@ -11,7 +11,7 @@ maven=("$root/mvnw" -B -ntp "-Dmaven.repo.local=$repo" "-Dmaven.repo.local.tail=
 
 if [[ "$target" == build ]]; then
     cd "$root"
-    "${maven[@]}" -pl flowkit-spring/flowkit-admin-spring-boot-starter,flowkit-bom -am \
+    "${maven[@]}" -pl flowkit-runtime/flowkit-spring/flowkit-admin-spring-boot-starter,flowkit-bom -am \
         -DskipTests -Dmaven.javadoc.skip=true install
     exit
 fi

@@ -11,7 +11,7 @@ import io.github.huahill.flowkit.contracts.audit.CorrelationIdProvider;
 import io.github.huahill.flowkit.contracts.auth.AuthorizationService;
 import io.github.huahill.flowkit.springjpa.AccessControlTables;
 import io.github.huahill.flowkit.springjpa.access.PermissionCatalogSynchronizer;
-import io.github.huahill.flowkit.platform.access.AccessControlRepository;
+import io.github.huahill.flowkit.iam.access.AccessControlRepository;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;

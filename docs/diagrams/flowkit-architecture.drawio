@@ -1,6 +1,6 @@
 <mxfile host="Electron" agent="Codex">
   <diagram id="flowkit-architecture" name="FlowKit layered module architecture">
-    <mxGraphModel dx="1520" dy="1060" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1520" pageHeight="1040" math="0" shadow="0">
+    <mxGraphModel dx="1520" dy="1180" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1520" pageHeight="1160" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -8,7 +8,7 @@
         <mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=24;fontStyle=1;fontColor=#1F2937;" value="FlowKit layered architecture and starter boundaries" vertex="1">
           <mxGeometry height="40" width="900" x="50" y="20" as="geometry" />
         </mxCell>
-        <mxCell id="subtitle" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontColor=#4B5563;" value="Solid arrows show required dependencies. Dashed arrows show opt-in add-ons. Standalone frontends never pull Admin, Security, or JPA; Admin never pulls Redis." vertex="1">
+        <mxCell id="subtitle" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontColor=#4B5563;" value="Solid arrows show required dependencies. Dashed arrows show opt-in add-ons. Core and integration modules have zero Spring, Lettuce, or JPA dependencies." vertex="1">
           <mxGeometry height="28" width="1360" x="50" y="60" as="geometry" />
         </mxCell>
 
@@ -26,44 +26,47 @@
           <mxGeometry height="100" width="420" x="1020" y="155" as="geometry" />
         </mxCell>
 
-        <!-- Layer 2: Spring Boot Starters & Adapters -->
-        <mxCell id="spring-group" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;dashed=1;dashPattern=8 6;strokeWidth=2;fillColor=#F8FAFC;strokeColor=#94A3B8;fontColor=#334155;fontSize=16;fontStyle=1;align=left;verticalAlign=top;spacingTop=12;spacingLeft=20;container=0;pointerEvents=0;" value="flowkit-spring/  (Spring Boot starters)" vertex="1">
+        <!-- Layer 2: flowkit-runtime/ (Spring Boot starters & thin runtime adapters) -->
+        <mxCell id="spring-group" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;dashed=1;dashPattern=8 6;strokeWidth=2;fillColor=#F8FAFC;strokeColor=#94A3B8;fontColor=#334155;fontSize=16;fontStyle=1;align=left;verticalAlign=top;spacingTop=12;spacingLeft=20;container=0;pointerEvents=0;" value="flowkit-runtime/flowkit-spring/  (Spring Boot starters &amp; thin runtime adapters)" vertex="1">
           <mxGeometry height="285" width="1420" x="50" y="320" as="geometry" />
         </mxCell>
-        <mxCell id="runtime-starter" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontColor=#172554;fontSize=13;align=center;verticalAlign=middle;spacing=10;" value="&lt;b&gt;Shared Flow Runtime&lt;/b&gt;&lt;br&gt;&lt;i&gt;flowkit-runtime-spring-boot-starter&lt;/i&gt;&lt;br&gt;&lt;br&gt;flowkit-spring-runtime&lt;br&gt;reverse-proxy public path prefix rewrite&lt;br&gt;@FlowRoutePrototype + AOT hints · FlowBeanResolver&lt;br&gt;zero Admin, Security, JPA, or Redis" vertex="1">
-          <mxGeometry height="185" width="390" x="80" y="375" as="geometry" />
+        <mxCell id="runtime-starter" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontColor=#172554;fontSize=13;align=center;verticalAlign=middle;spacing=10;" value="&lt;b&gt;Shared Flow Runtime&lt;/b&gt;&lt;br&gt;&lt;i&gt;flowkit-runtime-spring-boot-starter&lt;/i&gt;&lt;br&gt;&lt;br&gt;flowkit-spring-runtime&lt;br&gt;PublicPathPrefixAutoConfiguration · FlowBeanResolverBridge&lt;br&gt;@FlowRoutePrototype + AOT hints&lt;br&gt;zero Admin, Security, JPA, or Redis" vertex="1">
+          <mxGeometry height="185" width="410" x="80" y="375" as="geometry" />
         </mxCell>
-        <mxCell id="failover-starter" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=2;fontColor=#065F46;fontSize=13;align=center;verticalAlign=middle;spacing=10;" value="&lt;b&gt;Opt-in Multi-Replica Redis Failover&lt;/b&gt;&lt;br&gt;&lt;i&gt;flowkit-failover-redis-spring-boot-starter&lt;/i&gt;&lt;br&gt;&lt;br&gt;flowkit-spring-failover-redis&lt;br&gt;Lua atomic lease · slow-request renewal · envelope version&lt;br&gt;static asset lock bypass · SessionScopeMatcher&lt;br&gt;zero Admin, Security, or JPA" vertex="1">
-          <mxGeometry height="185" width="460" x="530" y="375" as="geometry" />
+        <mxCell id="failover-starter" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=2;fontColor=#065F46;fontSize=13;align=center;verticalAlign=middle;spacing=10;" value="&lt;b&gt;Opt-in Multi-Replica Redis Failover&lt;/b&gt;&lt;br&gt;&lt;i&gt;flowkit-failover-redis-spring-boot-starter&lt;/i&gt;&lt;br&gt;&lt;br&gt;flowkit-spring-failover-redis&lt;br&gt;SpringDataRedisSessionStoreClient · SessionFailoverProperties&lt;br&gt;FlowSessionFailoverAutoConfiguration&lt;br&gt;zero Admin, Security, or JPA" vertex="1">
+          <mxGeometry height="185" width="440" x="540" y="375" as="geometry" />
         </mxCell>
         <mxCell id="admin-starter" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FCE7F3;strokeColor=#DB2777;strokeWidth=2;fontColor=#831843;fontSize=13;align=center;verticalAlign=middle;spacing=10;" value="&lt;b&gt;Administration Console Suite&lt;/b&gt;&lt;br&gt;&lt;i&gt;flowkit-admin-spring-boot-starter&lt;/i&gt;&lt;br&gt;&lt;br&gt;flowkit-admin (Aura shell &amp;amp; serializable system views)&lt;br&gt;spring-flow · spring-security · spring-boot&lt;br&gt;spring-jpa (default) / spring-jdbc (opt-in IAM)&lt;br&gt;zero Redis dependency" vertex="1">
-          <mxGeometry height="185" width="390" x="1050" y="375" as="geometry" />
+          <mxGeometry height="185" width="410" x="1030" y="375" as="geometry" />
         </mxCell>
 
-        <!-- Layer 3: Framework-free Core -->
-        <mxCell id="core-group" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;dashed=1;dashPattern=8 6;strokeWidth=2;fillColor=#F8FAFC;strokeColor=#94A3B8;fontColor=#334155;fontSize=16;fontStyle=1;align=left;verticalAlign=top;spacingTop=12;spacingLeft=20;container=0;pointerEvents=0;" value="Framework-free &amp; Spring-free core modules" vertex="1">
-          <mxGeometry height="190" width="1420" x="50" y="645" as="geometry" />
+        <!-- Layer 3: flowkit-core/ & flowkit-integrations/ -->
+        <mxCell id="core-group" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;dashed=1;dashPattern=8 6;strokeWidth=2;fillColor=#F8FAFC;strokeColor=#94A3B8;fontColor=#334155;fontSize=16;fontStyle=1;align=left;verticalAlign=top;spacingTop=12;spacingLeft=20;container=0;pointerEvents=0;" value="flowkit-core/  &amp;  flowkit-integrations/  (runtime-neutral, zero Spring / Lettuce / JPA)" vertex="1">
+          <mxGeometry height="305" width="1420" x="50" y="650" as="geometry" />
         </mxCell>
-        <mxCell id="contracts" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontColor=#78350F;fontSize=13;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;flowkit-contracts&lt;/b&gt;&lt;br&gt;&lt;br&gt;identity, authorization, audit,&lt;br&gt;error and file contracts&lt;br&gt;(zero Spring / JPA / Vaadin)" vertex="1">
-          <mxGeometry height="115" width="400" x="80" y="700" as="geometry" />
+        <mxCell id="flow-ui" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#9333EA;strokeWidth=2;fontColor=#581C87;fontSize=13;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;flowkit-flow&lt;/b&gt;&lt;br&gt;&lt;br&gt;Aura page patterns, DataWorkspace, AdminModule metadata&lt;br&gt;PublicPathPrefixFilter · ActiveUidlHeartbeatRequestHandler&lt;br&gt;FlowBeanResolver &amp;amp; FlowBeanLookup (zero Spring)" vertex="1">
+          <mxGeometry height="120" width="410" x="80" y="705" as="geometry" />
         </mxCell>
-        <mxCell id="platform" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2;fontColor=#14532D;fontSize=13;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;flowkit-platform&lt;/b&gt;&lt;br&gt;&lt;br&gt;RBAC administration use cases&lt;br&gt;and repository / audit ports&lt;br&gt;(zero Spring / JPA / Vaadin)" vertex="1">
-          <mxGeometry height="115" width="420" x="550" y="700" as="geometry" />
+        <mxCell id="failover-core" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#D1FAE5;strokeColor=#059669;strokeWidth=2;fontColor=#065F46;fontSize=13;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;flowkit-integrations / flowkit-failover-redis&lt;/b&gt;&lt;br&gt;&lt;br&gt;Lua atomic leases · slow-request renewal · auto version&lt;br&gt;SessionScopeMatcher · RedisSessionStoreClient SPI&lt;br&gt;(zero Spring / zero Lettuce)" vertex="1">
+          <mxGeometry height="120" width="440" x="540" y="705" as="geometry" />
         </mxCell>
-        <mxCell id="flow-ui" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#F3E8FF;strokeColor=#9333EA;strokeWidth=2;fontColor=#581C87;fontSize=13;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;flowkit-flow&lt;/b&gt;&lt;br&gt;&lt;br&gt;Aura page patterns, DataWorkspace,&lt;br&gt;AdminModule metadata &amp;amp; view guards&lt;br&gt;(Vaadin Flow only, zero Spring)" vertex="1">
-          <mxGeometry height="115" width="400" x="1040" y="700" as="geometry" />
+        <mxCell id="iam-core" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2;fontColor=#14532D;fontSize=13;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;flowkit-iam&lt;/b&gt;&lt;br&gt;&lt;br&gt;RBAC administration use cases&lt;br&gt;and repository / external-grant / audit ports&lt;br&gt;(zero Spring / JPA / Vaadin)" vertex="1">
+          <mxGeometry height="120" width="410" x="1030" y="705" as="geometry" />
+        </mxCell>
+        <mxCell id="contracts" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontColor=#78350F;fontSize=13;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;flowkit-contracts&lt;/b&gt;  —  Pure JDK identity, authorization, audit, error, navigation &amp;amp; file contracts (zero framework dependencies)" vertex="1">
+          <mxGeometry height="64" width="1360" x="80" y="868" as="geometry" />
         </mxCell>
 
         <!-- Layer 4: BOM -->
         <mxCell id="bom-card" parent="1" style="rounded=1;arcSize=6;whiteSpace=wrap;html=1;fillColor=#F3F4F6;strokeColor=#6B7280;strokeWidth=2;fontColor=#374151;fontSize=14;align=center;verticalAlign=middle;spacing=8;" value="&lt;b&gt;flowkit-bom&lt;/b&gt;  —  Aligns all published FlowKit modules and Vaadin BOM (never manages Spring Boot)" vertex="1">
-          <mxGeometry height="64" width="1420" x="50" y="870" as="geometry" />
+          <mxGeometry height="64" width="1420" x="50" y="990" as="geometry" />
         </mxCell>
 
         <!-- Consumer -> Starter edges -->
-        <mxCell id="e-front-runtime" edge="1" parent="1" source="consumer-front" target="runtime-starter" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#0284C7;endArrow=block;endFill=1;exitX=0.85;exitY=1;entryX=0.92;entryY=0;">
+        <mxCell id="e-front-runtime" edge="1" parent="1" source="consumer-front" target="runtime-starter" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#0284C7;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-front-failover" edge="1" parent="1" source="consumer-front" target="failover-starter" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;dashPattern=6 4;strokeWidth=2;strokeColor=#059669;fontColor=#065F46;fontSize=11;labelBackgroundColor=#FFFFFF;endArrow=open;endFill=0;exitX=0.95;exitY=1;entryX=0.2;entryY=0;" value="opt-in">
+        <mxCell id="e-front-failover" edge="1" parent="1" source="consumer-front" target="failover-starter" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;dashed=1;dashPattern=6 4;strokeWidth=2;strokeColor=#059669;fontColor=#065F46;fontSize=11;labelBackgroundColor=#FFFFFF;endArrow=open;endFill=0;exitX=0.92;exitY=1;entryX=0.2;entryY=0;" value="opt-in">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e-coexist-failover" edge="1" parent="1" source="consumer-coexist" target="failover-starter" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#059669;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;">
@@ -80,23 +83,35 @@
         <mxCell id="e-failover-runtime" edge="1" parent="1" source="failover-starter" target="runtime-starter" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#059669;fontColor=#065F46;fontSize=11;labelBackgroundColor=#F8FAFC;endArrow=block;endFill=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" value="uses">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-admin-runtime" edge="1" parent="1" source="admin-starter" target="runtime-starter" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#DB2777;fontColor=#831843;fontSize=11;labelBackgroundColor=#F8FAFC;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" value="includes runtime starter">
-          <mxGeometry relative="1" as="geometry">
+        <mxCell id="e-admin-runtime" edge="1" parent="1" source="admin-starter" target="runtime-starter" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#DB2777;fontColor=#831843;fontSize=11;labelBackgroundColor=#F8FAFC;endArrow=block;endFill=1;exitX=0.35;exitY=1;entryX=0.65;entryY=1;" value="includes runtime starter">
+          <mxGeometry x="-0.45" relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="1245" y="584" />
-              <mxPoint x="275" y="584" />
+              <mxPoint x="1174" y="584" />
+              <mxPoint x="347" y="584" />
             </Array>
+            <mxPoint as="offset" />
           </mxGeometry>
         </mxCell>
 
-        <!-- Admin -> Core & Core internal edges -->
-        <mxCell id="e-admin-core" edge="1" parent="1" source="admin-starter" target="flow-ui" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#9333EA;fontColor=#581C87;fontSize=11;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;exitX=0.72;exitY=1;entryX=0.5;entryY=0;" value="assembles">
+        <!-- Spring adapters -> Runtime-neutral core & integrations -->
+        <mxCell id="e-runtime-flow" edge="1" parent="1" source="runtime-starter" target="flow-ui" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#2563EB;fontColor=#172554;fontSize=11;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;exitX=0.45;exitY=1;entryX=0.45;entryY=0;" value="adapts">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-flow-platform" edge="1" parent="1" source="flow-ui" target="platform" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#9333EA;fontColor=#581C87;fontSize=11;labelBackgroundColor=#F8FAFC;endArrow=block;endFill=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" value="calls">
+        <mxCell id="e-failover-core" edge="1" parent="1" source="failover-starter" target="failover-core" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#059669;fontColor=#065F46;fontSize=11;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" value="adapts">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e-platform-contracts" edge="1" parent="1" source="platform" target="contracts" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#16A34A;fontColor=#166534;fontSize=11;labelBackgroundColor=#F8FAFC;endArrow=block;endFill=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" value="depends on">
+        <mxCell id="e-admin-iam" edge="1" parent="1" source="admin-starter" target="iam-core" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#DB2777;fontColor=#831843;fontSize=11;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;exitX=0.65;exitY=1;entryX=0.65;entryY=0;" value="assembles">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Core internal dependencies -->
+        <mxCell id="e-failover-uses-flow" edge="1" parent="1" source="failover-core" target="flow-ui" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#059669;fontColor=#065F46;fontSize=11;labelBackgroundColor=#F8FAFC;endArrow=block;endFill=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" value="uses">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-flow-contracts" edge="1" parent="1" source="flow-ui" target="contracts" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#9333EA;fontColor=#581C87;fontSize=11;labelBackgroundColor=#F8FAFC;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.15;entryY=0;" value="depends on">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-iam-contracts" edge="1" parent="1" source="iam-core" target="contracts" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#16A34A;fontColor=#166534;fontSize=11;labelBackgroundColor=#F8FAFC;endArrow=block;endFill=1;exitX=0.5;exitY=1;entryX=0.85;entryY=0;" value="depends on">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>

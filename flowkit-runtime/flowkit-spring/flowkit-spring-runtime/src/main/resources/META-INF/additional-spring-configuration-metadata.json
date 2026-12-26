@@ -1,0 +1,9 @@
+{
+  "groups": [
+    {
+      "name": "flowkit.web.public-path-prefix",
+      "type": "io.github.huahill.flowkit.runtime.spring.PublicPathPrefixProperties",
+      "description": "Reverse-proxy stripped public path prefix rewriting for redirects and root-scoped cookies."
+    }
+  ]
+}

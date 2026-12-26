@@ -11,9 +11,21 @@ import com.tngtech.archunit.lang.ArchRule;
 class ArchitectureTest {
     @ArchTest
     static final ArchRule core_does_not_depend_on_spring = noClasses()
-            .that().resideInAnyPackage("..contracts..", "..platform..", "..flow..")
+            .that().resideInAnyPackage(
+                    "..contracts..",
+                    "..iam..",
+                    "..flow..",
+                    "io.github.huahill.flowkit.runtime",
+                    "io.github.huahill.flowkit.runtime.web")
             .should().dependOnClassesThat().resideInAnyPackage(
                     "org.springframework..", "jakarta.persistence..", "org.flywaydb..", "..springjpa..");
+
+    @ArchTest
+    static final ArchRule failover_redis_core_does_not_depend_on_spring_or_lettuce = noClasses()
+            .that().resideInAPackage("io.github.huahill.flowkit.failover.redis")
+            .should().dependOnClassesThat().resideInAnyPackage(
+                    "org.springframework..", "io.lettuce..", "jakarta.persistence..", "org.flywaydb..")
+            .allowEmptyShould(true);
 
     @ArchTest
     static final ArchRule flow_navigation_does_not_depend_on_reference_app = noClasses()
