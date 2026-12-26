@@ -39,6 +39,8 @@ class SessionFailoverPropertiesTest {
         assertThat(properties.getFrontend().isPassthroughForeignSessions()).isFalse();
         assertThat(properties.getAdmin().getCookieName()).isEqualTo("FLOWKIT_ADMIN_SID");
         assertThat(properties.getAdmin().isPassthroughForeignSessions()).isFalse();
+        assertThat(properties.getAdmin().getPathPatterns())
+                .contains("/admin", "/admin/**", "/oauth2/**", "/login", "/login/**", "/logout");
         assertThat(properties.isPreferFrontendOnNoRefererCallback()).isTrue();
         assertThatCode(properties::validateWhenEnabled).doesNotThrowAnyException();
 

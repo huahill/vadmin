@@ -340,6 +340,52 @@ class FlowSessionFailoverFilterTest {
         }
     }
 
+    @Test
+    void preservesOauth2AuthorizationRequestAcrossReplicasInCoexistMode() throws Exception {
+        var props = baseProperties("v1");
+        props.setMode(Mode.COEXIST);
+        props.getFrontend().setPathPatterns(List.of("/admin/projects/*/environments"));
+
+        var nodeA = newFilter(props, repoNodeA, "/rdc-ci");
+        var nodeB = newFilter(props, repoNodeB, "/rdc-ci");
+
+        // Step 1: Node A initiates OIDC login at /oauth2/authorization/identity -> stored in admin Redis scope
+        var startReq = new MockHttpServletRequest("GET", "/oauth2/authorization/identity");
+        var startRes = new MockHttpServletResponse();
+        nodeA.doFilter(startReq, startRes, (req, res) ->
+                ((HttpServletRequest) req).getSession(true).setAttribute("OAUTH2_STATE", "state-123"));
+        assertThat(startRes.getHeader("Set-Cookie")).startsWith("FLOWKIT_ADMIN_SID=fka.");
+        String adminSid = extractCookieValue(startRes.getHeader("Set-Cookie"));
+
+        // Step 2: Callback /login/oauth2/code/identity hits Node B -> reads state and saves authenticated principal
+        var callbackReq = new MockHttpServletRequest("GET", "/login/oauth2/code/identity");
+        callbackReq.setCookies(new Cookie("FLOWKIT_ADMIN_SID", adminSid));
+        var callbackRes = new MockHttpServletResponse();
+        var callbackSeenState = new AtomicReference<Object>();
+        nodeB.doFilter(callbackReq, callbackRes, (req, res) -> {
+            HttpSession session = ((HttpServletRequest) req).getSession(false);
+            callbackSeenState.set(session == null ? null : session.getAttribute("OAUTH2_STATE"));
+            if (session != null) {
+                session.removeAttribute("OAUTH2_STATE");
+                session.setAttribute("SPRING_SECURITY_CONTEXT", "authenticated-admin");
+            }
+        });
+        assertThat(callbackSeenState.get()).isEqualTo("state-123");
+
+        // Step 3: Subsequent /admin/ request on Node A sees authenticated context while frontend cookie stays isolated
+        var adminReq = new MockHttpServletRequest("GET", "/admin/");
+        adminReq.setCookies(
+                new Cookie("FLOWKIT_ADMIN_SID", adminSid),
+                new Cookie("FLOWKIT_FRONT_SID", "fkf.frontend-tab"));
+        var adminRes = new MockHttpServletResponse();
+        var adminSeenAuth = new AtomicReference<Object>();
+        nodeA.doFilter(adminReq, adminRes, (req, res) -> {
+            HttpSession session = ((HttpServletRequest) req).getSession(false);
+            adminSeenAuth.set(session == null ? null : session.getAttribute("SPRING_SECURITY_CONTEXT"));
+        });
+        assertThat(adminSeenAuth.get()).isEqualTo("authenticated-admin");
+    }
+
     private static String extractCookieValue(String setCookieHeader) {
         int eq = setCookieHeader.indexOf('=');
         int semi = setCookieHeader.indexOf(';', eq);
