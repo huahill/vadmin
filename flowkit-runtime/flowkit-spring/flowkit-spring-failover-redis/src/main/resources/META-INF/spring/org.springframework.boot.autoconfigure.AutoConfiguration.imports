@@ -1,1 +1,1 @@
-io.github.huahill.flowkit.failover.redis.spring.FlowSessionFailoverAutoConfiguration
+io.huahill.flowkit.failover.redis.spring.FlowSessionFailoverAutoConfiguration

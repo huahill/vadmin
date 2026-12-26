@@ -1,0 +1,101 @@
+package io.huahill.flowkit.app;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import io.huahill.flowkit.administration.AdministrationQueryService;
+import io.huahill.flowkit.contracts.auth.LocalUserAccountLookup;
+import io.huahill.flowkit.contracts.auth.PermissionCode;
+import io.huahill.flowkit.contracts.auth.CurrentUser;
+import io.huahill.flowkit.flow.navigation.AdminHostLayout;
+import io.huahill.flowkit.flow.navigation.AdminModuleRegistry;
+import io.huahill.flowkit.iam.access.GrantPermissionCommand;
+import io.huahill.flowkit.iam.access.GrantPermissionUseCase;
+import io.huahill.flowkit.springsecurity.auth.SpringAuthorizationService;
+import com.vaadin.flow.server.auth.NavigationAccessChecker;
+import java.util.Set;
+import java.util.UUID;
+import org.springframework.context.ApplicationContext;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.ActiveProfiles;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Testcontainers
+@ActiveProfiles("development")
+class ApplicationContextIT {
+    @Container
+    static final PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:17-alpine");
+
+    @Autowired
+    private LocalUserAccountLookup accountLookup;
+
+    @Autowired
+    private AdminModuleRegistry modules;
+
+    @Autowired
+    private ApplicationContext applicationContext;
+
+    @Autowired
+    private GrantPermissionUseCase grantPermissionUseCase;
+
+    @Autowired
+    private AdministrationQueryService administrationQueries;
+
+    @DynamicPropertySource
+    static void databaseProperties(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", postgres::getJdbcUrl);
+        registry.add("spring.datasource.username", postgres::getUsername);
+        registry.add("spring.datasource.password", postgres::getPassword);
+        registry.add("spring.jpa.hibernate.ddl-auto", () -> "validate");
+    }
+
+    @Test
+    void startsWithThePostgresqlAdapterAndBootstrapAdministrator() {
+        assertThat(accountLookup.findByUsername("admin")).isPresent();
+    }
+
+    @Test
+    void readsBootstrapAuditEntriesThroughThePagedQuery() {
+        assertThat(administrationQueries.audit(
+                new io.huahill.flowkit.contracts.navigation.PagedQuery(0, 10, "occurred_at", false, java.util.Map.of()))
+                .items()).isNotEmpty();
+    }
+
+    @Test
+    void assemblesBuiltInAdministrationModulesAndTheirPermissionCatalog() {
+        var administrator = new CurrentUser(UUID.randomUUID(), "admin", Set.of(
+                PermissionCode.of("system:user:read"), PermissionCode.of("system:role:read"),
+                PermissionCode.of("system:permission:read"), PermissionCode.of("system:audit:read")), 0);
+
+        assertThat(modules.pagesVisibleTo(administrator, new SpringAuthorizationService()))
+                .extracting(page -> page.route())
+                .containsExactly("users", "roles", "permissions", "audit");
+        assertThat(modules.permissionCatalog()).contains(
+                PermissionCode.of("system:user:read"), PermissionCode.of("system:audit:read"));
+    }
+
+    @Test
+    void grantsRolePermissionWithinAnApplicationTransaction() {
+        var administrator = accountLookup.findByUsername("admin").orElseThrow();
+        var actor = new CurrentUser(administrator.userId(), administrator.username(), Set.of(
+                PermissionCode.of("system:role:grant")), administrator.authVersion());
+
+        assertThatCode(() -> grantPermissionUseCase.grant(actor,
+                new GrantPermissionCommand("administrator", PermissionCode.of("system:user:read"))))
+                .doesNotThrowAnyException();
+    }
+
+    @Test
+    void receivesTheDefaultAdminHostLayout() {
+        assertThat(applicationContext.getBean(AdminHostLayout.class).layoutType().getName())
+                .isEqualTo("io.huahill.flowkit.views.DefaultMainLayout");
+        assertThat(applicationContext.getBean("adminModuleNavigationAccessChecker", NavigationAccessChecker.class))
+                .isNotNull();
+    }
+}

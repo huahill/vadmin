@@ -77,7 +77,7 @@ FlowKit 通过 Flyway 管理自己的表结构。如果你的应用已经使用 
 与系统视图。这是 Vaadin 的路由发现要求，不是自行组装外壳：
 
 ```java
-@EnableVaadin({"com.example.inventory", "io.github.huahill.flowkit"})
+@EnableVaadin({"com.example.inventory", "io.huahill.flowkit"})
 @SpringBootApplication
 public class InventoryApplication {
 }

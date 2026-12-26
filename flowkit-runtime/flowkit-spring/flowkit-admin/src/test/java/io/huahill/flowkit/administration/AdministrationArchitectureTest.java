@@ -1,0 +1,18 @@
+package io.huahill.flowkit.administration;
+
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+
+import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.junit.AnalyzeClasses;
+import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchRule;
+
+@AnalyzeClasses(packages = "io.huahill.flowkit", importOptions = ImportOption.DoNotIncludeTests.class)
+class AdministrationArchitectureTest {
+    @ArchTest
+    static final ArchRule administrationMustNotDependOnPersistence = noClasses()
+            .that().resideInAPackage("io.huahill.flowkit.administration..")
+            .should().dependOnClassesThat().resideInAnyPackage("io.huahill.flowkit.springjpa..",
+                    "io.huahill.flowkit.springjdbc..", "org.springframework.jdbc..", "jakarta.persistence..")
+            .because("shared administration services consume the platform storage contract");
+}

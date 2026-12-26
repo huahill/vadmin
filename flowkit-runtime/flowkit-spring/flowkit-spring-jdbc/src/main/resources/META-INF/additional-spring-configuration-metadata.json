@@ -4,7 +4,7 @@
      "description": "Enable JDBC IAM identity, audit, administration storage and initial administrator bootstrap on a host-migrated schema."},
     {"name": "flowkit.jdbc.table-prefix", "type": "java.lang.String", "defaultValue": "flowkit",
      "description": "SQL identifier prefix shared by all six JDBC IAM tables."},
-    {"name": "flowkit.jdbc.uuid-storage", "type": "io.github.huahill.flowkit.springjdbc.UuidStorage", "defaultValue": "STRING",
+    {"name": "flowkit.jdbc.uuid-storage", "type": "io.huahill.flowkit.springjdbc.UuidStorage", "defaultValue": "STRING",
      "description": "STRING binds MySQL VARCHAR(36) identifiers; NATIVE binds PostgreSQL UUIDs and JSONB audit metadata."},
     {"name": "flowkit.bootstrap.password", "type": "java.lang.String",
      "description": "Initial admin password on an empty JDBC IAM schema. Falls back to APP_BOOTSTRAP_PASSWORD; never resets an existing account."}
