@@ -14,11 +14,11 @@ FlowKit 自带完整的管理外壳。你通过声明模块来添加业务页面
 package com.example.inventory;
 
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import io.github.huahill.flowkit.contracts.auth.PermissionCode;
-import io.github.huahill.flowkit.flow.navigation.AdminMessageBundle;
-import io.github.huahill.flowkit.flow.navigation.AdminModule;
-import io.github.huahill.flowkit.flow.navigation.AdminNavigationGroup;
-import io.github.huahill.flowkit.flow.navigation.AdminPage;
+import io.huahill.flowkit.contracts.auth.PermissionCode;
+import io.huahill.flowkit.flow.navigation.AdminMessageBundle;
+import io.huahill.flowkit.flow.navigation.AdminModule;
+import io.huahill.flowkit.flow.navigation.AdminNavigationGroup;
+import io.huahill.flowkit.flow.navigation.AdminPage;
 import java.util.List;
 import java.util.Set;
 import org.springframework.context.annotation.Bean;

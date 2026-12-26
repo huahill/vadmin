@@ -1,2 +1,2 @@
-io.github.huahill.flowkit.runtime.spring.FlowRuntimeAutoConfiguration
-io.github.huahill.flowkit.runtime.spring.PublicPathPrefixAutoConfiguration
+io.huahill.flowkit.runtime.spring.FlowRuntimeAutoConfiguration
+io.huahill.flowkit.runtime.spring.PublicPathPrefixAutoConfiguration

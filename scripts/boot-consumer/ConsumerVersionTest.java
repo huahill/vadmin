@@ -1,8 +1,8 @@
-package io.github.huahill.flowkit.app;
+package io.huahill.flowkit.app;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.github.huahill.flowkit.flow.navigation.AdminHostLayout;
+import io.huahill.flowkit.flow.navigation.AdminHostLayout;
 import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.SpringBootVersion;

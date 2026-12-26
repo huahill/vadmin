@@ -89,7 +89,7 @@ package so Vaadin discovers the default shell and system views. This is
 Vaadin's route-discovery requirement, not custom shell composition:
 
 ```java
-@EnableVaadin({"com.example.inventory", "io.github.huahill.flowkit"})
+@EnableVaadin({"com.example.inventory", "io.huahill.flowkit"})
 @SpringBootApplication
 public class InventoryApplication {
 }

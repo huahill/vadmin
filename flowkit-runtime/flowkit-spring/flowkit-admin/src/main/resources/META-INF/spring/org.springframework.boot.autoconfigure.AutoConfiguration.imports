@@ -1,2 +1,2 @@
-io.github.huahill.flowkit.modules.SystemAdministrationModuleConfiguration
-io.github.huahill.flowkit.DefaultAdminHostLayoutConfiguration
+io.huahill.flowkit.modules.SystemAdministrationModuleConfiguration
+io.huahill.flowkit.DefaultAdminHostLayoutConfiguration

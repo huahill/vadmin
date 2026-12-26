@@ -30,12 +30,12 @@ app="$(mktemp -d)"
 trap 'rm -rf "$app"' EXIT
 cd "$app"
 reference="$root/flowkit-reference-app/src"
-tests=src/test/java/io/github/huahill/flowkit/app
+tests=src/test/java/io/huahill/flowkit/app
 mkdir -p "$tests" src/main/frontend
 cp "$root/scripts/boot-consumer/pom.xml" .
 cp -R "$reference/main/java" "$reference/main/resources" src/main/
 cp "$reference/main/frontend/index.html" src/main/frontend/
 cp -R "$reference/test/resources" src/test/
-cp "$reference/test/java/io/github/huahill/flowkit/app/ApplicationContextIT.java" \
+cp "$reference/test/java/io/huahill/flowkit/app/ApplicationContextIT.java" \
     "$root/scripts/boot-consumer/ConsumerVersionTest.java" "$tests/"
 "${maven[@]}" "-Dconsumer.boot.version=$target" "-Dconsumer.flowkit.version=$version" test
