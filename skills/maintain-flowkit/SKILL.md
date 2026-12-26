@@ -51,11 +51,11 @@ Record one line in the change report. Do not edit `huahill/domain-architecture-s
 Prefer the current repository over this skill when they disagree, then update the skill:
 
 - `AGENTS.md`
-- `docs/en/dev/architecture.md` and `docs/zh-CN/dev/architecture.md`
-- `docs/en/dev/release-guide.md` and `docs/zh-CN/dev/release-guide.md`
-- `docs/en/dev/theme-tokens.md` and `docs/zh-CN/dev/theme-tokens.md`
-- `docs/dev/contributing.md`
-- `docs/en/user/getting-started.md`, `docs/en/user/deployment.md`, `docs/en/user/security.md`, and their `docs/zh-CN/user/` counterparts
+- `docs/en/architecture.md` and `docs/zh-CN/architecture.md`
+- `docs/en/release-guide.md` and `docs/zh-CN/release-guide.md`
+- `docs/en/theme-tokens.md` and `docs/zh-CN/theme-tokens.md`
+- `docs/contributing.md`
+- `docs/en/getting-started.md`, `docs/en/deployment.md`, `docs/en/security.md`, and their `docs/zh-CN/` counterparts
 - the root `pom.xml`, `flowkit-bom/pom.xml`, and `flowkit-spring/flowkit-admin-spring-boot-starter/pom.xml`
 - `ArchitectureTest`, `AdministrationArchitectureTest`, `StarterDependencyTest`, and `ConsumerBomContractTest`
 

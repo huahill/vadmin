@@ -2,7 +2,7 @@
 
 FlowKit publication coordinate: `io.github.huahill:flowkit-admin-spring-boot-starter`.
 
-English | [简体中文](../../zh-CN/dev/architecture.md)
+English | [简体中文](../zh-CN/architecture.md)
 
 ## Scope
 
@@ -17,6 +17,8 @@ adapters into a useful default experience; a consuming application owns its
 business domain and deployment configuration.
 
 ## Module Ownership
+
+![FlowKit layered module architecture](../diagrams/flowkit-architecture.svg)
 
 | Module | Responsibility |
 | --- | --- |

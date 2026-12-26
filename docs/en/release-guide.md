@@ -2,7 +2,7 @@
 
 FlowKit publication coordinate: `io.github.huahill:flowkit-admin-spring-boot-starter`.
 
-English | [简体中文](../../zh-CN/dev/release-guide.md)
+English | [简体中文](../zh-CN/release-guide.md)
 
 ## Scope
 
@@ -13,9 +13,9 @@ needed by a consumer.
 
 ## Spring Boot consumer verification
 
-For the release commit, check every [Spring Boot consumer job](../../../.github/workflows/verify.yml)
+For the release commit, check every [Spring Boot consumer job](../../.github/workflows/verify.yml)
 and both Maven verification modes. Record the results with the release evidence.
-Keep the [consumer matrix](../user/getting-started.md#spring-boot-compatibility)
+Keep the [consumer matrix](getting-started.md#spring-boot-compatibility)
 in sync with CI. The table below records an earlier release.
 
 ## Historical compatibility baseline
