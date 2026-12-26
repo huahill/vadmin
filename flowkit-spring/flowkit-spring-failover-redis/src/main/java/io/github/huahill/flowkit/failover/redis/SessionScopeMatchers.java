@@ -11,7 +11,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Function;
-import org.springframework.util.AntPathMatcher;
 
 /**
  * Built-in {@link SessionScopeMatcher} factories covering all deployment modes
@@ -23,8 +22,6 @@ import org.springframework.util.AntPathMatcher;
  * including {@code no-referrer} embedded frontends.</p>
  */
 public final class SessionScopeMatchers {
-
-    private static final AntPathMatcher PATH_MATCHER = new AntPathMatcher();
 
     private SessionScopeMatchers() {
     }
@@ -255,7 +252,7 @@ public final class SessionScopeMatchers {
         if (matchesFrontend && matchesAdmin) {
             String bestFront = mostSpecificMatch(frontendPatterns, path);
             String bestAdmin = mostSpecificMatch(adminPatterns, path);
-            int cmp = PATH_MATCHER.getPatternComparator(path).compare(bestFront, bestAdmin);
+            int cmp = PathPatternMatcher.compareSpecificity(path, bestFront, bestAdmin);
             if (cmp < 0) {
                 return Optional.of(frontendScope);
             }
@@ -394,7 +391,7 @@ public final class SessionScopeMatchers {
 
     private static boolean matchesAny(List<String> patterns, String path) {
         for (String pattern : patterns) {
-            if (pattern != null && !pattern.isBlank() && PATH_MATCHER.match(pattern, path)) {
+            if (pattern != null && !pattern.isBlank() && PathPatternMatcher.match(pattern, path)) {
                 return true;
             }
         }
@@ -403,8 +400,8 @@ public final class SessionScopeMatchers {
 
     private static String mostSpecificMatch(List<String> patterns, String path) {
         return patterns.stream()
-                .filter(p -> p != null && !p.isBlank() && PATH_MATCHER.match(p, path))
-                .sorted(PATH_MATCHER.getPatternComparator(path))
+                .filter(p -> p != null && !p.isBlank() && PathPatternMatcher.match(p, path))
+                .sorted(PathPatternMatcher.patternComparator(path))
                 .findFirst()
                 .orElse("/**");
     }

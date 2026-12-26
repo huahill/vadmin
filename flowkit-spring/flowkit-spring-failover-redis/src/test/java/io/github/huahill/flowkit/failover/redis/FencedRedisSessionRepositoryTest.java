@@ -25,9 +25,10 @@ class FencedRedisSessionRepositoryTest {
     void setUp() throws Exception {
         redisServer = LocalRedisTestServer.startOrSkip();
         connectionFactory = redisServer.newConnectionFactory(Duration.ofSeconds(1));
-        nodeA = new FencedRedisSessionRepository(connectionFactory, props("v1", 400, 120, 250));
-        nodeB = new FencedRedisSessionRepository(connectionFactory, props("v1", 400, 120, 250));
-        nodeCIncompatible = new FencedRedisSessionRepository(connectionFactory, props("v2", 400, 120, 250));
+        var redisClient = new SpringDataRedisSessionStoreClient(connectionFactory);
+        nodeA = new FencedRedisSessionRepository(redisClient, props("v1", 400, 120, 250));
+        nodeB = new FencedRedisSessionRepository(redisClient, props("v1", 400, 120, 250));
+        nodeCIncompatible = new FencedRedisSessionRepository(redisClient, props("v2", 400, 120, 250));
     }
 
     @AfterEach

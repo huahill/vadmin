@@ -10,13 +10,22 @@ import io.github.huahill.flowkit.runtime.web.PublicPathPrefixFilter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletOutputStream;
+import jakarta.servlet.WriteListener;
+import jakarta.servlet.http.HttpFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.HttpServletResponseWrapper;
 import jakarta.servlet.http.HttpSession;
 import jakarta.servlet.http.HttpSessionBindingEvent;
 import jakarta.servlet.http.HttpSessionBindingListener;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.io.PrintWriter;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.LinkedHashMap;
@@ -26,32 +35,31 @@ import java.util.Objects;
 import java.util.Optional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.util.AntPathMatcher;
-import org.springframework.web.filter.OncePerRequestFilter;
-import org.springframework.web.util.ContentCachingResponseWrapper;
 
 /**
- * Servlet filter providing fenced Redis session failover for Vaadin Flow applications.
+ * Standard Jakarta Servlet {@link HttpFilter} providing fenced Redis session failover for Vaadin
+ * Flow applications.
  *
  * <p>Static assets ({@code /VAADIN/**}, {@code /*&#47;VAADIN/**}, {@code /aura/**}, icons,
  * actuator, and configured bypass paths) bypass the Redis session lock completely. Matching
  * traffic is delegated to the configured {@link SessionScopeMatcher}, allowing standalone
  * frontend, admin-only, or isolated coexisting admin + frontend modes.</p>
  */
-public final class FlowSessionFailoverFilter extends OncePerRequestFilter {
+public final class FlowSessionFailoverFilter extends HttpFilter {
 
     /**
      * Runs after {@link PublicPathPrefixFilter#FILTER_ORDER} so {@code Set-Cookie} paths are
-     * rewritten to the public prefix, and before Spring Security ({@code -100}).
+     * rewritten to the public prefix, and before security ({@code -100}).
      */
     public static final int FILTER_ORDER = PublicPathPrefixFilter.FILTER_ORDER + 9;
 
     private static final Logger LOG = LoggerFactory.getLogger(FlowSessionFailoverFilter.class);
-    private static final AntPathMatcher PATH_MATCHER = new AntPathMatcher();
+    private static final String ALREADY_FILTERED_ATTR = FlowSessionFailoverFilter.class.getName() + ".FILTERED";
 
     private final SessionFailoverProperties properties;
     private final FencedRedisSessionRepository repository;
     private final SessionScopeMatcher scopeMatcher;
+    private volatile ServletContext configuredServletContext;
 
     public FlowSessionFailoverFilter(SessionFailoverProperties properties,
                                      FencedRedisSessionRepository repository,
@@ -61,10 +69,30 @@ public final class FlowSessionFailoverFilter extends OncePerRequestFilter {
         this.scopeMatcher = Objects.requireNonNull(scopeMatcher, "scopeMatcher");
     }
 
+    /** Optional {@link ServletContext} override for unit tests invoking the filter outside a servlet container. */
+    public void setServletContext(ServletContext servletContext) {
+        this.configuredServletContext = servletContext;
+    }
+
     @Override
-    protected void doFilterInternal(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    FilterChain filterChain) throws ServletException, IOException {
+    protected void doFilter(HttpServletRequest request,
+                            HttpServletResponse response,
+                            FilterChain filterChain) throws ServletException, IOException {
+        if (Boolean.TRUE.equals(request.getAttribute(ALREADY_FILTERED_ATTR))) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+        request.setAttribute(ALREADY_FILTERED_ATTR, Boolean.TRUE);
+        try {
+            doFilterOnce(request, response, filterChain);
+        } finally {
+            request.removeAttribute(ALREADY_FILTERED_ATTR);
+        }
+    }
+
+    private void doFilterOnce(HttpServletRequest request,
+                              HttpServletResponse response,
+                              FilterChain filterChain) throws ServletException, IOException {
         if (!properties.isEnabled() || repository == null) {
             filterChain.doFilter(request, response);
             return;
@@ -113,11 +141,11 @@ public final class FlowSessionFailoverFilter extends OncePerRequestFilter {
             return;
         }
 
-        var responseWrapper = new ContentCachingResponseWrapper(response);
+        var responseWrapper = new BufferingResponseWrapper(response);
         var requestWrapper = new FencedSessionRequestWrapper(
                 request,
                 responseWrapper,
-                getServletContext(),
+                resolveServletContext(request),
                 scope,
                 targetSessionId,
                 loadResult,
@@ -132,11 +160,21 @@ public final class FlowSessionFailoverFilter extends OncePerRequestFilter {
         }
     }
 
+    private ServletContext resolveServletContext(HttpServletRequest request) {
+        if (configuredServletContext != null) {
+            return configuredServletContext;
+        }
+        if (getFilterConfig() != null && getFilterConfig().getServletContext() != null) {
+            return getFilterConfig().getServletContext();
+        }
+        return request.getServletContext();
+    }
+
     private void commitAndRelease(Lease lease,
                                   SessionScope scope,
                                   LoadResult loadResult,
                                   FencedSessionRequestWrapper requestWrapper,
-                                  ContentCachingResponseWrapper responseWrapper,
+                                  BufferingResponseWrapper responseWrapper,
                                   HttpServletResponse rawResponse,
                                   boolean finishedNormally) throws IOException {
         try {
@@ -197,7 +235,7 @@ public final class FlowSessionFailoverFilter extends OncePerRequestFilter {
         }
         if (additionalBypassPaths != null) {
             for (String pattern : additionalBypassPaths) {
-                if (pattern != null && !pattern.isBlank() && PATH_MATCHER.match(pattern, path)) {
+                if (pattern != null && !pattern.isBlank() && PathPatternMatcher.match(pattern, path)) {
                     return true;
                 }
             }
@@ -469,6 +507,113 @@ public final class FlowSessionFailoverFilter extends OncePerRequestFilter {
             if (invalidated) {
                 throw new IllegalStateException("Session already invalidated: " + id);
             }
+        }
+    }
+
+    private static final class BufferingResponseWrapper extends HttpServletResponseWrapper {
+        private final ByteArrayOutputStream buffer = new ByteArrayOutputStream(1024);
+        private ServletOutputStream outputStream;
+        private PrintWriter writer;
+        private Integer contentLength;
+
+        BufferingResponseWrapper(HttpServletResponse response) {
+            super(response);
+        }
+
+        @Override
+        public ServletOutputStream getOutputStream() {
+            if (writer != null) {
+                throw new IllegalStateException("getWriter() has already been called for this response");
+            }
+            if (outputStream == null) {
+                outputStream = new ServletOutputStream() {
+                    @Override
+                    public boolean isReady() {
+                        return true;
+                    }
+
+                    @Override
+                    public void setWriteListener(WriteListener writeListener) {
+                        // Synchronous buffered stream.
+                    }
+
+                    @Override
+                    public void write(int b) {
+                        buffer.write(b);
+                    }
+
+                    @Override
+                    public void write(byte[] b, int off, int len) {
+                        buffer.write(b, off, len);
+                    }
+                };
+            }
+            return outputStream;
+        }
+
+        @Override
+        public PrintWriter getWriter() {
+            if (outputStream != null) {
+                throw new IllegalStateException("getOutputStream() has already been called for this response");
+            }
+            if (writer == null) {
+                String encoding = getCharacterEncoding();
+                Charset charset = (encoding == null || encoding.isBlank())
+                        ? StandardCharsets.ISO_8859_1
+                        : Charset.forName(encoding);
+                writer = new PrintWriter(new OutputStreamWriter(buffer, charset));
+            }
+            return writer;
+        }
+
+        @Override
+        public void flushBuffer() {
+            if (writer != null) {
+                writer.flush();
+            }
+        }
+
+        @Override
+        public void resetBuffer() {
+            if (writer != null) {
+                writer.flush();
+            }
+            buffer.reset();
+        }
+
+        @Override
+        public void reset() {
+            super.reset();
+            resetBuffer();
+            contentLength = null;
+        }
+
+        @Override
+        public void setContentLength(int len) {
+            this.contentLength = len;
+        }
+
+        @Override
+        public void setContentLengthLong(long len) {
+            if (len <= Integer.MAX_VALUE) {
+                this.contentLength = (int) len;
+            }
+        }
+
+        void copyBodyToResponse() throws IOException {
+            if (writer != null) {
+                writer.flush();
+            }
+            byte[] body = buffer.toByteArray();
+            if (body.length > 0) {
+                HttpServletResponse raw = (HttpServletResponse) getResponse();
+                if (!raw.isCommitted()) {
+                    raw.setContentLength(contentLength != null ? contentLength : body.length);
+                }
+                raw.getOutputStream().write(body);
+                raw.getOutputStream().flush();
+            }
+            buffer.reset();
         }
     }
 }

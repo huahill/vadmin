@@ -2,9 +2,9 @@ package io.github.huahill.flowkit.failover.redis;
 
 import io.github.huahill.flowkit.failover.redis.SessionEnvelope.DecodeStatus;
 import io.github.huahill.flowkit.failover.redis.SessionEnvelope.SessionSnapshot;
-import io.lettuce.core.RedisException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -13,19 +13,13 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.dao.DataAccessException;
-import org.springframework.data.redis.connection.RedisConnection;
-import org.springframework.data.redis.connection.RedisConnectionFactory;
-import org.springframework.data.redis.connection.RedisStringCommands.SetOption;
-import org.springframework.data.redis.connection.ReturnType;
-import org.springframework.data.redis.core.types.Expiration;
 
 /**
  * Fenced Redis session repository for Vaadin Flow multi-replica failover.
  *
  * <p>Every write, lease renewal, and deletion is guarded by an atomic Lua owner check so a
  * GC-paused or network-partitioned replica can never overwrite or delete a takeover replica's
- * newer session snapshot.</p>
+ * newer session snapshot. Depends only on the runtime-neutral {@link RedisSessionStoreClient} SPI.</p>
  */
 public final class FencedRedisSessionRepository implements AutoCloseable {
     private static final Logger LOG = LoggerFactory.getLogger(FencedRedisSessionRepository.class);
@@ -140,19 +134,34 @@ public final class FencedRedisSessionRepository implements AutoCloseable {
         }
     }
 
-    private final RedisConnectionFactory connectionFactory;
+    private final RedisSessionStoreClient redisClient;
     private final SessionFailoverProperties properties;
+    private final String envelopeVersion;
     private final ScheduledExecutorService renewer;
 
-    public FencedRedisSessionRepository(RedisConnectionFactory connectionFactory,
+    public FencedRedisSessionRepository(RedisSessionStoreClient redisClient,
                                         SessionFailoverProperties properties) {
-        this.connectionFactory = connectionFactory;
-        this.properties = properties;
+        this(redisClient, properties, properties.getVersion());
+    }
+
+    public FencedRedisSessionRepository(RedisSessionStoreClient redisClient,
+                                        SessionFailoverProperties properties,
+                                        String envelopeVersion) {
+        this.redisClient = Objects.requireNonNull(redisClient, "redisClient");
+        this.properties = Objects.requireNonNull(properties, "properties");
+        if (envelopeVersion == null || envelopeVersion.isBlank()) {
+            throw new IllegalArgumentException("envelopeVersion must not be blank");
+        }
+        this.envelopeVersion = envelopeVersion.trim();
         this.renewer = Executors.newSingleThreadScheduledExecutor(runnable -> {
             Thread thread = new Thread(runnable, "flowkit-session-lease-renewer");
             thread.setDaemon(true);
             return thread;
         });
+    }
+
+    public String envelopeVersion() {
+        return envelopeVersion;
     }
 
     public Lease acquireLease(String sessionId) {
@@ -169,9 +178,8 @@ public final class FencedRedisSessionRepository implements AutoCloseable {
         long deadlineNanos = System.nanoTime() + properties.getLockAcquireTimeout().toNanos();
 
         while (true) {
-            Boolean acquired = execute(connection -> connection.stringCommands().set(
-                    lockKey, ownerBytes, Expiration.milliseconds(leaseMs), SetOption.SET_IF_ABSENT));
-            if (Boolean.TRUE.equals(acquired)) {
+            boolean acquired = redisClient.setIfAbsent(lockKey, ownerBytes, leaseMs);
+            if (acquired) {
                 var lease = new Lease(namespace, sessionId, owner);
                 long renewIntervalMs = properties.getLeaseRenewInterval().toMillis();
                 ScheduledFuture<?> future = renewer.scheduleAtFixedRate(
@@ -198,11 +206,11 @@ public final class FencedRedisSessionRepository implements AutoCloseable {
 
     public LoadResult load(String keyNamespace, String sessionId) {
         byte[] dataKey = dataKey(keyNamespace == null ? "" : keyNamespace, sessionId);
-        byte[] raw = execute(connection -> connection.stringCommands().get(dataKey));
+        byte[] raw = redisClient.get(dataKey);
         if (raw == null || raw.length == 0) {
             return LoadResult.missing();
         }
-        var decoded = SessionEnvelope.decode(properties.getVersion(), raw);
+        var decoded = SessionEnvelope.decode(envelopeVersion, raw);
         return decoded.status() == DecodeStatus.LOADED
                 ? LoadResult.loaded(decoded.snapshot())
                 : LoadResult.incompatible();
@@ -210,17 +218,16 @@ public final class FencedRedisSessionRepository implements AutoCloseable {
 
     public boolean saveAndRelease(Lease lease, SessionSnapshot snapshot) throws IOException {
         lease.stopRenewal();
-        byte[] encoded = SessionEnvelope.encode(properties.getVersion(), snapshot);
+        byte[] encoded = SessionEnvelope.encode(envelopeVersion, snapshot);
         long ttlMs = properties.getSessionTtl().toMillis();
-        Long result = execute(connection -> connection.scriptingCommands().eval(
+        Long result = redisClient.evalInteger(
                 SAVE_AND_RELEASE_SCRIPT,
-                ReturnType.INTEGER,
                 2,
                 lockKey(lease.keyNamespace(), lease.sessionId()),
                 dataKey(lease.keyNamespace(), lease.sessionId()),
                 bytes(lease.ownerToken()),
                 encoded,
-                bytes(Long.toString(ttlMs))));
+                bytes(Long.toString(ttlMs)));
         boolean saved = Long.valueOf(1L).equals(result);
         if (!saved) {
             LOG.warn("Rejected stale session write for session {}", lease.sessionId());
@@ -230,37 +237,34 @@ public final class FencedRedisSessionRepository implements AutoCloseable {
 
     public boolean deleteAndRelease(Lease lease) {
         lease.stopRenewal();
-        Long result = execute(connection -> connection.scriptingCommands().eval(
+        Long result = redisClient.evalInteger(
                 DELETE_AND_RELEASE_SCRIPT,
-                ReturnType.INTEGER,
                 2,
                 lockKey(lease.keyNamespace(), lease.sessionId()),
                 dataKey(lease.keyNamespace(), lease.sessionId()),
-                bytes(lease.ownerToken())));
+                bytes(lease.ownerToken()));
         return Long.valueOf(1L).equals(result);
     }
 
     public boolean releaseOnly(Lease lease) {
         lease.stopRenewal();
-        Long result = execute(connection -> connection.scriptingCommands().eval(
+        Long result = redisClient.evalInteger(
                 RELEASE_SCRIPT,
-                ReturnType.INTEGER,
                 1,
                 lockKey(lease.keyNamespace(), lease.sessionId()),
-                bytes(lease.ownerToken())));
+                bytes(lease.ownerToken()));
         return Long.valueOf(1L).equals(result);
     }
 
     private void renewLease(Lease lease) {
         try {
             long leaseMs = properties.getLeaseDuration().toMillis();
-            Long renewed = execute(connection -> connection.scriptingCommands().eval(
+            Long renewed = redisClient.evalInteger(
                     RENEW_SCRIPT,
-                    ReturnType.INTEGER,
                     1,
                     lockKey(lease.keyNamespace(), lease.sessionId()),
                     bytes(lease.ownerToken()),
-                    bytes(Long.toString(leaseMs))));
+                    bytes(Long.toString(leaseMs)));
             if (Long.valueOf(1L).equals(renewed)) {
                 lease.recordRenewal();
             } else {
@@ -268,14 +272,6 @@ public final class FencedRedisSessionRepository implements AutoCloseable {
             }
         } catch (RuntimeException ex) {
             LOG.debug("Lease renewal failed for session {}: {}", lease.sessionId(), ex.getMessage());
-        }
-    }
-
-    private <T> T execute(RedisCallback<T> callback) {
-        try (RedisConnection connection = connectionFactory.getConnection()) {
-            return callback.doInRedis(connection);
-        } catch (DataAccessException | RedisException ex) {
-            throw new SessionStoreUnavailableException("Redis session store unavailable", ex);
         }
     }
 
@@ -294,10 +290,5 @@ public final class FencedRedisSessionRepository implements AutoCloseable {
     @Override
     public void close() {
         renewer.shutdownNow();
-    }
-
-    @FunctionalInterface
-    private interface RedisCallback<T> {
-        T doInRedis(RedisConnection connection);
     }
 }

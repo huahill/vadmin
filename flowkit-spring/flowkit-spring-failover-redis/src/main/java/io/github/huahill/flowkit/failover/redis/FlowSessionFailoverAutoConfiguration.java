@@ -10,6 +10,8 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.info.BuildProperties;
+import org.springframework.boot.info.GitProperties;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
@@ -40,7 +42,9 @@ public class FlowSessionFailoverAutoConfiguration {
     @Bean
     FailoverRuntime flowkitSessionFailoverRuntime(
             SessionFailoverProperties properties,
-            ObjectProvider<RedisConnectionFactory> redisConnectionFactoryProvider) {
+            ObjectProvider<RedisConnectionFactory> redisConnectionFactoryProvider,
+            ObjectProvider<BuildProperties> buildPropertiesProvider,
+            ObjectProvider<GitProperties> gitPropertiesProvider) {
         properties.validateWhenEnabled();
         if (!properties.isEnabled()) {
             return FailoverRuntime.disabled();
@@ -51,9 +55,29 @@ public class FlowSessionFailoverAutoConfiguration {
                     "flowkit.session-failover.enabled=true requires Spring Boot RedisConnectionFactory "
                             + "(configure spring.data.redis.*)");
         }
-        var repository = new FencedRedisSessionRepository(connectionFactory, properties);
-        LOG.info("FlowKit fenced Redis session failover enabled (mode={}, version={}, keyPrefix={})",
-                properties.getMode(), properties.getVersion(), properties.getKeyPrefix());
+        BuildProperties buildProperties = buildPropertiesProvider.getIfAvailable();
+        GitProperties gitProperties = gitPropertiesProvider.getIfAvailable();
+        String gitCommit = gitProperties == null ? null
+                : (gitProperties.getShortCommitId() != null && !gitProperties.getShortCommitId().isBlank()
+                        ? gitProperties.getShortCommitId()
+                        : gitProperties.getCommitId());
+        var resolvedVersion = SessionEnvelopeVersionResolver.resolve(
+                properties.getVersion(),
+                buildProperties == null ? null : buildProperties.getVersion(),
+                buildProperties == null ? null : buildProperties.getTime(),
+                gitCommit);
+        var repository = new FencedRedisSessionRepository(
+                new SpringDataRedisSessionStoreClient(connectionFactory),
+                properties,
+                resolvedVersion.effectiveVersion());
+        if (resolvedVersion.fellBackToDefault()) {
+            LOG.info("FlowKit fenced Redis session failover enabled (mode={}, version={} "
+                            + "[auto fallback: no BuildProperties/GitProperties found], keyPrefix={})",
+                    properties.getMode(), resolvedVersion.effectiveVersion(), properties.getKeyPrefix());
+        } else {
+            LOG.info("FlowKit fenced Redis session failover enabled (mode={}, version={}, keyPrefix={})",
+                    properties.getMode(), resolvedVersion.effectiveVersion(), properties.getKeyPrefix());
+        }
         return FailoverRuntime.enabled(repository);
     }
 
