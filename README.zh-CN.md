@@ -54,15 +54,16 @@ FlowKit 将前后台共享运行底座、可选 Redis 围栏故障接管、管�
 | 层次 | 主要职责 |
 | --- | --- |
 | 版本清单 | `flowkit-bom` 对齐已发布的 FlowKit 模块与 Vaadin 版本（不管理 Spring Boot）。 |
-| 前后台共享底座 | `flowkit-spring-runtime` + `flowkit-runtime-spring-boot-starter`：反向代理裁剪前缀改写、Spring Boot AOT 独立 `@Route` 原型支持与反序列化 Bean 解析。零 Admin、Security、JPA、Redis 依赖。 |
-| 可选多副本高可用 | `flowkit-spring-failover-redis` + `flowkit-failover-redis-spring-boot-starter`：Lua 原子围栏 Redis 会话接管、慢请求续租、跨版本信封降级、静态资源绕过锁与 `SessionScopeMatcher` Cookie/命名空间隔离。零 Admin、Security、JPA 依赖。 |
+| 前后台共享底座 | `flowkit-flow`（运行时无关 Web/Bean 原语）+ `flowkit-spring-runtime` + `flowkit-runtime-spring-boot-starter`：反向代理裁剪前缀改写、Spring Boot AOT 独立 `@Route` 原型支持与反序列化 Bean 解析。零 Admin、Security、JPA、Redis 依赖。 |
+| 可选多副本高可用 | `flowkit-integrations/flowkit-failover-redis`（无框架核心与 `RedisSessionStoreClient` SPI）+ `flowkit-spring-failover-redis` + `flowkit-failover-redis-spring-boot-starter`：Lua 原子围栏 Redis 会话接管、慢请求续租、自动/跨版本信封降级、静态资源绕过锁与 `SessionScopeMatcher` Cookie/命名空间隔离。零 Admin、Security、JPA 依赖。 |
 | 管理后台接入 | `flowkit-admin-spring-boot-starter` 聚合 `flowkit-runtime-spring-boot-starter`、`flowkit-admin` 及安全、JPA、Boot、Flow 适配器（不含 Redis 与 JDBC）。 |
 | 管理产品 | `flowkit-admin` 拥有默认布局、全局工具以及可序列化的系统管理页面（用户、角色、权限、审计、外部授权）。 |
 | Spring Boot 集成 | `flowkit-spring-flow` 装配模块，`flowkit-spring-security` 集成认证，`flowkit-spring-boot` 处理关联 ID 与 HTTP 错误。 |
 | 持久化 | `flowkit-spring-jpa` 提供默认 IAM 和审计存储；`flowkit-spring-jdbc` 是面向使用方自行管理表结构的可选 IAM 适配器。 |
-| 可复用核心 | `flowkit-contracts` 定义契约，`flowkit-platform` 实现 RBAC 用例与端口，`flowkit-flow` 提供 Flow 页面模式、导航元数据与视图守卫。 |
+| 可复用核心 | `flowkit-contracts` 定义契约，`flowkit-iam` 实现 RBAC 用例与端口，`flowkit-flow` 提供 Flow 页面模式、导航元数据、视图守卫、`PublicPathPrefixFilter` 与 `FlowBeanResolver`。 |
 
-契约、平台和 Flow 模块不依赖 Spring 与 Jakarta Persistence，架构测试持续守护这些边界。
+契约、IAM、Flow 与 Redis 故障接管核心模块不依赖 Spring、Lettuce 与 Jakarta Persistence，
+架构测试持续守护这些边界。
 具体依赖方向与扩展点见[架构说明](docs/zh-CN/architecture.md)。
 
 ## 快速接入路径

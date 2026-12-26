@@ -15,13 +15,13 @@ Do not apply it to a host application that only consumes FlowKit. Consumer guida
 
 ## Maintenance Workflow
 
-1. Classify the task: contract, platform use case, Flow pattern or navigation, default shell or system administration, Spring Security, JPA, JDBC, Boot error handling, Flow assembly, starter, BOM, reference app, documentation, or release compatibility.
+1. Classify the task: contract, IAM use case, Flow pattern or web/bean primitive, Redis failover integration, default shell or system administration, Spring Security, JPA, JDBC, Boot error handling, Flow assembly, starter, BOM, reference app, documentation, or release compatibility.
 2. Read only the matching reference:
    - `references/module-placement.md` before adding or moving code.
    - `references/starter-bom-and-anchors.md` before changing dependency management, starter contents, dynamic routes, or production anchors.
    - `references/verification.md` before choosing a Maven command.
 3. Inspect the existing module and the test that already guards the same boundary.
-4. Make the smallest change that keeps contracts, platform use cases, and Flow patterns free of Spring and persistence details.
+4. Make the smallest change that keeps contracts, IAM use cases, Flow patterns/web primitives, and integration cores free of Spring, Redis drivers, and persistence details.
 5. Add or update the focused test beside the affected module. The architecture tests are boundary enforcement, not optional style checks.
 6. Run the narrowest `./mvnw` command from `references/verification.md`. Use the broader verify commands when a public API, starter dependency, BOM entry, auto-configuration, route registration, or production frontend behavior changed.
 7. State the compatibility impact when changing published coordinates, starter dependencies, configuration properties, route registration, permission checks, or identity behavior.
@@ -37,7 +37,7 @@ Record one line in the change report. Do not edit `huahill/domain-architecture-s
 
 ## Non-Negotiable Boundaries
 
-- Keep `flowkit-contracts`, `flowkit-platform`, and `flowkit-flow` independent of Spring, Jakarta Persistence, and Flyway.
+- Keep `flowkit-contracts`, `flowkit-iam`, `flowkit-flow`, and `flowkit-integrations/flowkit-failover-redis` independent of Spring, Lettuce, Jakarta Persistence, and Flyway.
 - Keep Java and `AutoConfiguration.imports` in the capability module that owns the behavior. The starter is a dependency aggregate and has no main sources.
 - Keep `flowkit-spring-jdbc` opt-in. Do not add it to the default starter.
 - Put a repeated administration workflow in a `flowkit-flow` pattern. Do not copy it into the default shell or the reference app.
@@ -56,7 +56,7 @@ Prefer the current repository over this skill when they disagree, then update th
 - `docs/en/theme-tokens.md` and `docs/zh-CN/theme-tokens.md`
 - `docs/contributing.md`
 - `docs/en/getting-started.md`, `docs/en/deployment.md`, `docs/en/security.md`, and their `docs/zh-CN/` counterparts
-- the root `pom.xml`, `flowkit-bom/pom.xml`, and `flowkit-spring/flowkit-admin-spring-boot-starter/pom.xml`
+- the root `pom.xml`, `flowkit-bom/pom.xml`, and `flowkit-runtime/flowkit-spring/flowkit-admin-spring-boot-starter/pom.xml`
 - `ArchitectureTest`, `AdministrationArchitectureTest`, `StarterDependencyTest`, and `ConsumerBomContractTest`
 
 ## Output Discipline

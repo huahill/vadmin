@@ -10,9 +10,9 @@ import io.github.huahill.flowkit.contracts.auth.LocalUserAccountLookup;
 import io.github.huahill.flowkit.contracts.auth.PermissionCatalog;
 import io.github.huahill.flowkit.app.auth.ConfiguredExternalIdentityMapper;
 import io.github.huahill.flowkit.app.auth.OidcIdentityLinkProperties;
-import io.github.huahill.flowkit.platform.access.AccessControlRepository;
-import io.github.huahill.flowkit.platform.access.GrantPermissionService;
-import io.github.huahill.flowkit.platform.access.GrantPermissionUseCase;
+import io.github.huahill.flowkit.iam.access.AccessControlRepository;
+import io.github.huahill.flowkit.iam.access.GrantPermissionService;
+import io.github.huahill.flowkit.iam.access.GrantPermissionUseCase;
 import io.github.huahill.flowkit.springjpa.AccessControlTables;
 import io.github.huahill.flowkit.springjpa.access.PermissionCatalogSynchronizer;
 import jakarta.persistence.EntityManager;
@@ -51,13 +51,13 @@ public class ApplicationConfiguration {
         return new GrantPermissionUseCase() {
             @Override
             public void grant(io.github.huahill.flowkit.contracts.auth.CurrentUser actor,
-                              io.github.huahill.flowkit.platform.access.GrantPermissionCommand command) {
+                              io.github.huahill.flowkit.iam.access.GrantPermissionCommand command) {
                 transactionTemplate.executeWithoutResult(status -> delegate.grant(actor, command));
             }
 
             @Override
             public void revoke(io.github.huahill.flowkit.contracts.auth.CurrentUser actor,
-                               io.github.huahill.flowkit.platform.access.GrantPermissionCommand command) {
+                               io.github.huahill.flowkit.iam.access.GrantPermissionCommand command) {
                 transactionTemplate.executeWithoutResult(status -> delegate.revoke(actor, command));
             }
         };

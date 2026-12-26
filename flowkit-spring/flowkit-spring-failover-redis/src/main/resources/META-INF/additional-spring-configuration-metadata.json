@@ -1,9 +1,0 @@
-{
-  "groups": [
-    {
-      "name": "flowkit.session-failover",
-      "type": "io.github.huahill.flowkit.failover.redis.SessionFailoverProperties",
-      "description": "Opt-in fenced Redis session failover for Vaadin Flow multi-replica deployments."
-    }
-  ]
-}

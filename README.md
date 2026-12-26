@@ -60,16 +60,16 @@ frontends and administration consoles share the same runtime and failover layers
 | Area | Modules and responsibilities |
 | --- | --- |
 | Consumer BOM | `flowkit-bom` aligns published FlowKit modules and the Vaadin line (never manages Spring Boot). |
-| Shared runtime | `flowkit-spring-runtime` + `flowkit-runtime-spring-boot-starter`: reverse-proxy public path prefix rewriting, Spring Boot AOT standalone `@Route` prototype bean support, and deserialization bean resolution. Zero Admin, Security, JPA, or Redis dependencies. |
-| Opt-in HA failover | `flowkit-spring-failover-redis` + `flowkit-failover-redis-spring-boot-starter`: Lua-fenced Redis session takeover, slow-request lease renewal, cross-version envelope degradation, static asset lock bypass, and `SessionScopeMatcher` with cookie/namespace isolation. Zero Admin, Security, or JPA dependencies. |
+| Shared runtime | `flowkit-flow` (runtime-neutral web/bean primitives) + `flowkit-spring-runtime` + `flowkit-runtime-spring-boot-starter`: reverse-proxy public path prefix rewriting, Spring Boot AOT standalone `@Route` prototype bean support, and deserialization bean resolution. Zero Admin, Security, JPA, or Redis dependencies. |
+| Opt-in HA failover | `flowkit-integrations/flowkit-failover-redis` (framework-free core & `RedisSessionStoreClient` SPI) + `flowkit-spring-failover-redis` + `flowkit-failover-redis-spring-boot-starter`: Lua-fenced Redis session takeover, slow-request lease renewal, auto/cross-version envelope degradation, static asset lock bypass, and `SessionScopeMatcher` with cookie/namespace isolation. Zero Admin, Security, or JPA dependencies. |
 | Administration starter | `flowkit-admin-spring-boot-starter` aggregates `flowkit-runtime-spring-boot-starter`, `flowkit-admin`, security, JPA, Boot, and Flow adapters (zero Redis, zero JDBC). |
 | Administration product | `flowkit-admin` owns the default shell, global utilities, and serializable system administration pages (Users, Roles, Permissions, Audit, External Grants). |
 | Spring Boot integration | `flowkit-spring-flow` assembles modules; `flowkit-spring-security` integrates authentication; `flowkit-spring-boot` handles request correlation and HTTP errors. |
 | Persistence | `flowkit-spring-jpa` provides default IAM and audit storage; `flowkit-spring-jdbc` is an opt-in IAM adapter for host-managed schemas. |
-| Reusable core | `flowkit-contracts` defines contracts; `flowkit-platform` implements RBAC use cases and ports; `flowkit-flow` provides Vaadin Flow patterns, navigation metadata, and view guards. |
+| Reusable core | `flowkit-contracts` defines contracts; `flowkit-iam` implements RBAC use cases and ports; `flowkit-flow` provides Vaadin Flow patterns, navigation metadata, view guards, `PublicPathPrefixFilter`, and `FlowBeanResolver`. |
 
-The contracts, platform, and Flow modules do not depend on Spring or Jakarta
-Persistence. Architecture tests enforce these boundaries. Read the
+The contracts, IAM, Flow, and Redis failover core modules do not depend on Spring,
+Lettuce, or Jakarta Persistence. Architecture tests enforce these boundaries. Read the
 [Architecture Guide](docs/en/architecture.md) for dependency direction and
 extension points.
 

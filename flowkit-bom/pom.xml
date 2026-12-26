@@ -33,12 +33,17 @@
             </dependency>
             <dependency>
                 <groupId>io.github.huahill</groupId>
-                <artifactId>flowkit-platform</artifactId>
+                <artifactId>flowkit-iam</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>
                 <groupId>io.github.huahill</groupId>
                 <artifactId>flowkit-flow</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.huahill</groupId>
+                <artifactId>flowkit-failover-redis</artifactId>
                 <version>${project.version}</version>
             </dependency>
             <dependency>

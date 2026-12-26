@@ -23,11 +23,12 @@ business domain and deployment configuration.
 | Module | Responsibility |
 | --- | --- |
 | `flowkit-contracts` | Framework-free identity, authorization, audit, error, and file contracts. |
-| `flowkit-platform` | Framework-free RBAC use cases and ports. |
-| `flowkit-flow` | Spring-free Flow patterns, route guards, and module metadata. |
-| `flowkit-spring-runtime` | Lightweight shared Vaadin Flow runtime: reverse-proxy public path prefix rewriting, AOT standalone `@Route` prototype bean support, and deserialization bean resolution. Zero Admin, Security, JPA, or Redis dependencies. |
+| `flowkit-iam` | Framework-free RBAC use cases and storage/audit ports. |
+| `flowkit-flow` | Spring-free Flow patterns, route guards, module metadata, `PublicPathPrefixFilter`, `ActiveUidlHeartbeatRequestHandler`, and `FlowBeanResolver`. |
+| `flowkit-integrations/flowkit-failover-redis` | Runtime-neutral fenced Redis session failover core (Lua atomic leases, background renewal, auto/cross-version envelopes, `SessionScopeMatcher`, `RedisSessionStoreClient` SPI). Zero Spring or Redis driver dependencies. |
+| `flowkit-spring-runtime` | Thin Spring Boot runtime adapter: `PublicPathPrefixAutoConfiguration`, `FlowBeanResolverBridge`, `@FlowRoutePrototype` + AOT reflection hints. Zero Admin, Security, JPA, or Redis dependencies. |
 | `flowkit-runtime-spring-boot-starter` | Shared lightweight runtime starter for standalone frontend or admin applications. |
-| `flowkit-spring-failover-redis` | Opt-in fenced Redis session failover (Lua atomic leases, background renewal, cross-version envelopes, pluggable `SessionScopeMatcher`). Zero Admin, Security, or JPA dependencies. |
+| `flowkit-spring-failover-redis` | Thin Spring Boot + Spring Data Redis adapter (`SpringDataRedisSessionStoreClient`, `SessionFailoverProperties`, `FlowSessionFailoverAutoConfiguration`) over `flowkit-failover-redis`. Zero Admin, Security, or JPA dependencies. |
 | `flowkit-failover-redis-spring-boot-starter` | Opt-in failover starter shared by standalone frontend, admin, or coexisting deployments. |
 | `flowkit-spring-security` | Local authentication and optional standards-based OIDC adapter. |
 | `flowkit-spring-jpa` | JPA/Flyway RBAC and audit adapters. |

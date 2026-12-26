@@ -20,11 +20,12 @@ Spring Boot 4.x、Vaadin Flow 25.x、PostgreSQL 和 Flyway SQL 迁移。Spring B
 | 模块 | 职责 |
 | --- | --- |
 | `flowkit-contracts` | 与框架无关的身份、授权、审计、错误和文件契约。 |
-| `flowkit-platform` | 与框架无关的 RBAC 用例和端口。 |
-| `flowkit-flow` | 无 Spring 依赖的 Flow 模式、路由守卫和模块元数据。 |
-| `flowkit-spring-runtime` | 前后台共用轻量运行底座：网关裁剪前缀改写、Spring Boot AOT 独立 `@Route` 原型 Bean 支持与反序列化 Bean 解析。零 Admin、Security、JPA、Redis 依赖。 |
+| `flowkit-iam` | 与框架无关的 RBAC 用例和存储/审计端口。 |
+| `flowkit-flow` | 无 Spring 依赖的 Flow 页面模式、路由守卫、模块元数据、`PublicPathPrefixFilter`、`ActiveUidlHeartbeatRequestHandler` 与 `FlowBeanResolver`。 |
+| `flowkit-integrations/flowkit-failover-redis` | 运行时无关的 Lua 原子围栏 Redis 会话接管核心（慢请求续租、自动/跨版本信封降级、`SessionScopeMatcher` 与 `RedisSessionStoreClient` SPI）。零 Spring 与驱动编译依赖。 |
+| `flowkit-spring-runtime` | 轻量 Spring Boot 运行时适配层（`PublicPathPrefixAutoConfiguration`、`FlowBeanResolverBridge`、`@FlowRoutePrototype` + AOT 提示）。零 Admin、Security、JPA、Redis 依赖。 |
 | `flowkit-runtime-spring-boot-starter` | 前后台共用轻量运行底座 Starter。 |
-| `flowkit-spring-failover-redis` | 可选 Lua 原子围栏 Redis 会话接管（慢请求续租、跨版本降级、静态资源绕过锁、可插拔 `SessionScopeMatcher`）。零 Admin、Security、JPA 依赖。 |
+| `flowkit-spring-failover-redis` | 基于 `flowkit-failover-redis` 的轻量 Spring Boot + Spring Data Redis 适配层（`SpringDataRedisSessionStoreClient`、`SessionFailoverProperties`、`FlowSessionFailoverAutoConfiguration`）。零 Admin、Security、JPA 依赖。 |
 | `flowkit-failover-redis-spring-boot-starter` | 前后台通用的可选多副本 Redis 故障接管 Starter。 |
 | `flowkit-spring-security` | 本地认证及可选的标准 OIDC 适配器。 |
 | `flowkit-spring-jpa` | JPA/Flyway RBAC 与审计适配器。 |
