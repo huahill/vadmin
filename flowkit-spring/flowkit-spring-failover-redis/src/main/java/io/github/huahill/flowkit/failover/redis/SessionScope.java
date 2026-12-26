@@ -49,7 +49,7 @@ public record SessionScope(
     }
 
     public static SessionScope defaultScope() {
-        return new SessionScope("default", "JSESSIONID", "fk.", "/", "", true, false);
+        return new SessionScope("default", "FLOWKIT_SID", "fk.", "/", "", true, false);
     }
 
     public static SessionScope of(String name, String cookieName, String sessionIdPrefix,

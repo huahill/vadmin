@@ -35,13 +35,14 @@ public class SessionFailoverProperties {
     private Duration lockAcquireTimeout = Duration.ofSeconds(5);
     private Duration lockRetryDelay = Duration.ofMillis(40);
     private List<String> bypassPaths = new ArrayList<>();
+    private boolean preferFrontendOnNoRefererCallback = true;
 
     private ScopeProperties defaultScope = ScopeProperties.defaults(
-            "default", "JSESSIONID", "fk.", "/", "", List.of("/**"), false);
+            "default", "FLOWKIT_SID", "fk.", "/", "", List.of("/**"), false);
     private ScopeProperties frontend = ScopeProperties.defaults(
-            "frontend", "FLOWKIT_FRONT_SID", "fkf.", "/", "frontend:", List.of("/app/**"), true);
+            "frontend", "FLOWKIT_FRONT_SID", "fkf.", "/", "frontend:", List.of("/app/**"), false);
     private ScopeProperties admin = ScopeProperties.defaults(
-            "admin", "FLOWKIT_ADMIN_SID", "fka.", "/", "admin:", List.of("/admin", "/admin/**"), true);
+            "admin", "FLOWKIT_ADMIN_SID", "fka.", "/", "admin:", List.of("/admin", "/admin/**"), false);
 
     public boolean isEnabled() {
         return enabled;
@@ -121,6 +122,20 @@ public class SessionFailoverProperties {
 
     public void setBypassPaths(List<String> bypassPaths) {
         this.bypassPaths = bypassPaths == null ? new ArrayList<>() : new ArrayList<>(bypassPaths);
+    }
+
+    /**
+     * In {@link Mode#COEXIST}, when a Vaadin callback ({@code v-r=uidl|heartbeat|push}) arrives
+     * at a shared servlet root with no {@code Referer} header (for example an embedded iframe with
+     * {@code referrerpolicy="no-referrer"}) while the browser carries both admin and frontend
+     * cookies, prefer the frontend scope when {@code true}.
+     */
+    public boolean isPreferFrontendOnNoRefererCallback() {
+        return preferFrontendOnNoRefererCallback;
+    }
+
+    public void setPreferFrontendOnNoRefererCallback(boolean preferFrontendOnNoRefererCallback) {
+        this.preferFrontendOnNoRefererCallback = preferFrontendOnNoRefererCallback;
     }
 
     public ScopeProperties getDefaultScope() {

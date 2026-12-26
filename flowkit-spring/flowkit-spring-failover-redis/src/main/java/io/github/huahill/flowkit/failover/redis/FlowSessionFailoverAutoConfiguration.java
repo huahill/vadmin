@@ -1,5 +1,6 @@
 package io.github.huahill.flowkit.failover.redis;
 
+import io.github.huahill.flowkit.runtime.web.PublicPathPrefixProperties;
 import jakarta.servlet.DispatcherType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,8 +31,10 @@ public class FlowSessionFailoverAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    SessionScopeMatcher flowkitSessionScopeMatcher(SessionFailoverProperties properties) {
-        return SessionScopeMatchers.fromProperties(properties);
+    SessionScopeMatcher flowkitSessionScopeMatcher(
+            SessionFailoverProperties properties,
+            ObjectProvider<PublicPathPrefixProperties> publicPathPrefixProvider) {
+        return SessionScopeMatchers.fromProperties(properties, publicPathPrefixProvider.getIfAvailable());
     }
 
     @Bean

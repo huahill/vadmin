@@ -92,7 +92,8 @@ Redis 连接直接复用 Spring Boot 标准 `spring.data.redis.*` 配置。
 | 属性 | 默认值 | 用途 |
 | --- | --- | --- |
 | `flowkit.session-failover.enabled` | `false` | 是否开启 Lua 原子围栏 Redis 会话故障接管；默认关闭且不访问 Redis。 |
-| `flowkit.session-failover.mode` | `ALL` | 内置作用域策略：`ALL`、`FRONTEND_ONLY`、`ADMIN_ONLY` 或 `COEXIST`（前后台 Cookie 与命名空间完全隔离）；也可注册自定义 `SessionScopeMatcher` Bean 覆盖。 |
+| `flowkit.session-failover.mode` | `ALL` | 内置作用域策略：`ALL`（`FLOWKIT_SID`）、`FRONTEND_ONLY`（`FLOWKIT_FRONT_SID`）、`ADMIN_ONLY`（`FLOWKIT_ADMIN_SID`）或 `COEXIST`（前后台 Cookie 与命名空间完全隔离）；也可注册自定义 `SessionScopeMatcher` Bean 覆盖。 |
+| `flowkit.session-failover.prefer-frontend-on-no-referer-callback` | `true` | 在 `COEXIST` 模式下，共享根路径 Vaadin 回调缺少 `Referer`（如 `referrerpolicy="no-referrer"` 嵌入式 iframe）且同时携带前后台 Cookie 时，优先归属前台作用域。 |
 | `flowkit.session-failover.version` | `v1` | 信封版本标识；跨版本滚动升级时在反序列化前安全降级。 |
 | `flowkit.session-failover.key-prefix` | `flowkit:session:` | Redis 会话数据与租约锁键前缀。 |
 | `flowkit.session-failover.session-ttl` | `8h` | Redis 会话生存时间。 |

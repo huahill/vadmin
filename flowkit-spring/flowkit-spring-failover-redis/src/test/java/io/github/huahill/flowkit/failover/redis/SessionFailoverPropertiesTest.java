@@ -8,25 +8,38 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 import io.github.huahill.flowkit.failover.redis.SessionFailoverProperties.Mode;
+import io.github.huahill.flowkit.runtime.web.PublicPathPrefixAutoConfiguration;
 import io.github.huahill.flowkit.runtime.web.PublicPathPrefixFilter;
 import java.time.Duration;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
+import org.springframework.mock.web.MockHttpServletRequest;
 
 class SessionFailoverPropertiesTest {
 
     private final WebApplicationContextRunner contextRunner = new WebApplicationContextRunner()
-            .withConfiguration(AutoConfigurations.of(FlowSessionFailoverAutoConfiguration.class));
+            .withConfiguration(AutoConfigurations.of(
+                    PublicPathPrefixAutoConfiguration.class,
+                    FlowSessionFailoverAutoConfiguration.class));
 
     @Test
-    void defaultsToDisabledAndStaysInertWithoutTouchingRedisProvider() {
+    void defaultsToDisabledDedicatedCookieNamesAndNoForeignPassthrough() {
         var properties = new SessionFailoverProperties();
         assertThat(properties.isEnabled()).isFalse();
         assertThat(properties.getMode()).isEqualTo(Mode.ALL);
+        assertThat(properties.getDefaultScope().getCookieName()).isEqualTo("FLOWKIT_SID");
+        assertThat(properties.getDefaultScope().isPassthroughForeignSessions()).isFalse();
+        assertThat(SessionScope.defaultScope().cookieName()).isEqualTo("FLOWKIT_SID");
+        assertThat(properties.getFrontend().getCookieName()).isEqualTo("FLOWKIT_FRONT_SID");
+        assertThat(properties.getFrontend().isPassthroughForeignSessions()).isFalse();
+        assertThat(properties.getAdmin().getCookieName()).isEqualTo("FLOWKIT_ADMIN_SID");
+        assertThat(properties.getAdmin().isPassthroughForeignSessions()).isFalse();
+        assertThat(properties.isPreferFrontendOnNoRefererCallback()).isTrue();
         assertThatCode(properties::validateWhenEnabled).doesNotThrowAnyException();
 
         @SuppressWarnings("unchecked")
@@ -83,17 +96,41 @@ class SessionFailoverPropertiesTest {
     }
 
     @Test
-    void autoConfiguresFilterAfterPublicPathPrefixAndBeforeSpringSecurity() {
+    void autoConfiguresFilterAfterPublicPathPrefixAndWiresPrefixIntoScopeMatcher() {
         contextRunner
                 .withBean(RedisConnectionFactory.class, () -> mock(RedisConnectionFactory.class))
-                .withPropertyValues("flowkit.session-failover.enabled=true", "flowkit.session-failover.mode=COEXIST")
+                .withPropertyValues(
+                        "flowkit.web.public-path-prefix.path=/rdc-ci",
+                        "flowkit.session-failover.enabled=true",
+                        "flowkit.session-failover.mode=COEXIST",
+                        "flowkit.session-failover.admin.path-patterns[0]=/admin",
+                        "flowkit.session-failover.admin.path-patterns[1]=/admin/**",
+                        "flowkit.session-failover.frontend.path-patterns[0]=/admin/projects/*/environments")
                 .run(context -> {
                     @SuppressWarnings("unchecked")
                     FilterRegistrationBean<FlowSessionFailoverFilter> registration =
                             context.getBean("flowkitSessionFailoverFilter", FilterRegistrationBean.class);
                     assertThat(registration.getOrder()).isGreaterThan(PublicPathPrefixFilter.FILTER_ORDER);
                     assertThat(registration.getOrder()).isLessThan(-100);
-                    assertThat(context.getBean(SessionScopeMatcher.class)).isNotNull();
+
+                    SessionScopeMatcher matcher = context.getBean(SessionScopeMatcher.class);
+                    var frontCallback = new MockHttpServletRequest("POST", "/admin/");
+                    frontCallback.setQueryString("v-r=uidl&v-uiId=0");
+                    frontCallback.addHeader("Referer", "https://gateway.example/rdc-ci/admin/projects/47341/environments");
+                    assertThat(matcher.match(frontCallback, "/admin/"))
+                            .isPresent()
+                            .get()
+                            .extracting(SessionScope::name)
+                            .isEqualTo("frontend");
+
+                    var adminCallback = new MockHttpServletRequest("POST", "/admin/");
+                    adminCallback.setQueryString("v-r=uidl&v-uiId=1");
+                    adminCallback.addHeader("Referer", "https://gateway.example/rdc-ci/admin/users");
+                    assertThat(matcher.match(adminCallback, "/admin/"))
+                            .isPresent()
+                            .get()
+                            .extracting(SessionScope::name)
+                            .isEqualTo("admin");
                 });
     }
 

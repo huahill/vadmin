@@ -57,9 +57,110 @@ class FlowSessionFailoverFilterTest {
     }
 
     private FlowSessionFailoverFilter newFilter(SessionFailoverProperties props, FencedRedisSessionRepository repo) {
-        var filter = new FlowSessionFailoverFilter(props, repo, SessionScopeMatchers.fromProperties(props));
+        return newFilter(props, repo, "");
+    }
+
+    private FlowSessionFailoverFilter newFilter(SessionFailoverProperties props,
+                                                FencedRedisSessionRepository repo,
+                                                String publicPathPrefix) {
+        var filter = new FlowSessionFailoverFilter(
+                props, repo, SessionScopeMatchers.fromProperties(props, publicPathPrefix));
         filter.setServletContext(new MockServletContext());
         return filter;
+    }
+
+    @Test
+    void ignoresForeignJSessionIdAndReissuesCleanDedicatedRedisCookiesInAllAndCoexistModes() throws Exception {
+        // 1. ALL mode defaults to FLOWKIT_SID and ignores unrelated JSESSIONID=NATIVE123 from same-domain services
+        var allProps = baseProperties("v1");
+        allProps.setMode(Mode.ALL);
+        var allNodeA = newFilter(allProps, repoNodeA);
+        var allNodeB = newFilter(allProps, repoNodeB);
+
+        var allReqA = new MockHttpServletRequest("GET", "/projects/42");
+        allReqA.setCookies(
+                new Cookie("JSESSIONID", "NATIVE123"),
+                new Cookie("FLOWKIT_SID", "STALE_CORRUPT_COOKIE"));
+        var allResA = new MockHttpServletResponse();
+        allNodeA.doFilter(allReqA, allResA, (req, res) -> {
+            ((HttpServletRequest) req).getSession(true).setAttribute("view", "projects-42");
+            res.getWriter().write("all-a");
+        });
+        assertThat(allResA.getHeader("Set-Cookie")).startsWith("FLOWKIT_SID=fk.");
+        String allSid = extractCookieValue(allResA.getHeader("Set-Cookie"));
+
+        var allReqB = new MockHttpServletRequest("POST", "/");
+        allReqB.setQueryString("v-r=uidl&v-uiId=0");
+        allReqB.setCookies(new Cookie("JSESSIONID", "NATIVE123"), new Cookie("FLOWKIT_SID", allSid));
+        var allResB = new MockHttpServletResponse();
+        var seenAllB = new AtomicReference<Object>();
+        allNodeB.doFilter(allReqB, allResB, (req, res) -> {
+            HttpSession s = ((HttpServletRequest) req).getSession(false);
+            seenAllB.set(s == null ? null : s.getAttribute("view"));
+        });
+        assertThat(seenAllB.get()).isEqualTo("projects-42");
+
+        // 2. Shared /admin/ servlet root + /rdc-ci gateway prefix + foreign JSESSIONID + no-referrer embedded frontend
+        var coexistProps = baseProperties("v1");
+        coexistProps.setMode(Mode.COEXIST);
+        coexistProps.getAdmin().setPathPatterns(List.of("/admin", "/admin/**"));
+        coexistProps.getFrontend().setPathPatterns(List.of("/admin/projects/*/environments"));
+        var nodeA = newFilter(coexistProps, repoNodeA, "/rdc-ci");
+        var nodeB = newFilter(coexistProps, repoNodeB, "/rdc-ci");
+
+        // Admin opens /admin/users while browser already carries foreign JSESSIONID=NATIVE123
+        var adminReq = new MockHttpServletRequest("GET", "/admin/users");
+        adminReq.setCookies(new Cookie("JSESSIONID", "NATIVE123"));
+        var adminRes = new MockHttpServletResponse();
+        nodeA.doFilter(adminReq, adminRes,
+                (req, res) -> ((HttpServletRequest) req).getSession(true).setAttribute("principal", "admin"));
+        assertThat(adminRes.getHeader("Set-Cookie")).startsWith("FLOWKIT_ADMIN_SID=fka.");
+        String adminSid = extractCookieValue(adminRes.getHeader("Set-Cookie"));
+
+        // Frontend boots via Vaadin 25 GET /admin/?v-r=init&location=projects/47341/environments with foreign JSESSIONID + admin cookie
+        var frontInitReq = new MockHttpServletRequest("GET", "/admin/");
+        frontInitReq.setQueryString("v-r=init&location=projects/47341/environments");
+        frontInitReq.setCookies(
+                new Cookie("JSESSIONID", "NATIVE123"),
+                new Cookie("FLOWKIT_ADMIN_SID", adminSid),
+                new Cookie("FLOWKIT_FRONT_SID", "LEGACY_NON_PREFIXED"));
+        var frontInitRes = new MockHttpServletResponse();
+        nodeA.doFilter(frontInitReq, frontInitRes, (req, res) -> {
+            HttpSession s = ((HttpServletRequest) req).getSession(true);
+            assertThat(s.getAttribute("principal")).isNull();
+            s.setAttribute("projectId", "47341");
+        });
+        assertThat(frontInitRes.getHeader("Set-Cookie")).startsWith("FLOWKIT_FRONT_SID=fkf.");
+        String frontSid = extractCookieValue(frontInitRes.getHeader("Set-Cookie"));
+
+        Cookie[] browserJar = {
+                new Cookie("JSESSIONID", "NATIVE123"),
+                new Cookie("FLOWKIT_ADMIN_SID", adminSid),
+                new Cookie("FLOWKIT_FRONT_SID", frontSid)
+        };
+
+        // Admin UIDL callback on Node B with /rdc-ci-prefixed Referer resolves to Admin session
+        var adminUidlB = new MockHttpServletRequest("POST", "/admin/");
+        adminUidlB.setQueryString("v-r=uidl&v-uiId=0");
+        adminUidlB.addHeader("Referer", "https://devcloud.example/rdc-ci/admin/users");
+        adminUidlB.setCookies(browserJar);
+        var adminSeenB = new AtomicReference<Object>();
+        nodeB.doFilter(adminUidlB, new MockHttpServletResponse(), (req, res) -> {
+            HttpSession s = ((HttpServletRequest) req).getSession(false);
+            adminSeenB.set(s == null ? null : s.getAttribute("principal"));
+        });
+        assertThat(adminSeenB.get()).isEqualTo("admin");
+
+        // Embedded no-referrer Frontend UIDL callback on Node B (NO Referer, carries BOTH cookies + foreign JSESSIONID) resolves to Frontend session!
+        var noRefFrontUidlB = new MockHttpServletRequest("POST", "/admin/");
+        noRefFrontUidlB.setQueryString("v-r=uidl&v-uiId=1");
+        noRefFrontUidlB.setCookies(browserJar);
+        var frontSeenB = new AtomicReference<Object>();
+        nodeB.doFilter(noRefFrontUidlB, new MockHttpServletResponse(), (req, res) -> {
+            HttpSession s = ((HttpServletRequest) req).getSession(false);
+            frontSeenB.set(s == null ? null : s.getAttribute("projectId"));
+        });
+        assertThat(frontSeenB.get()).isEqualTo("47341");
     }
 
     @Test

@@ -103,7 +103,8 @@ Redis connectivity uses standard Spring Boot `spring.data.redis.*` properties.
 | Property | Default | Purpose |
 | --- | --- | --- |
 | `flowkit.session-failover.enabled` | `false` | Enables Lua-fenced Redis session failover. Completely inert when `false`. |
-| `flowkit.session-failover.mode` | `ALL` | Built-in scope strategy: `ALL`, `FRONTEND_ONLY`, `ADMIN_ONLY`, or `COEXIST` (isolated admin & frontend cookies/namespaces). Overridable via a custom `SessionScopeMatcher` bean. |
+| `flowkit.session-failover.mode` | `ALL` | Built-in scope strategy: `ALL` (`FLOWKIT_SID`), `FRONTEND_ONLY` (`FLOWKIT_FRONT_SID`), `ADMIN_ONLY` (`FLOWKIT_ADMIN_SID`), or `COEXIST` (isolated admin & frontend cookies/namespaces). Overridable via a custom `SessionScopeMatcher` bean. |
+| `flowkit.session-failover.prefer-frontend-on-no-referer-callback` | `true` | In `COEXIST` mode, routes shared-root Vaadin callbacks without a `Referer` header (such as `no-referrer` embedded iframes) to the frontend scope when both admin and frontend cookies are present. |
 | `flowkit.session-failover.version` | `v1` | Envelope schema version checked before Java deserialization during rolling upgrades. |
 | `flowkit.session-failover.key-prefix` | `flowkit:session:` | Redis key prefix for session data and lease locks. |
 | `flowkit.session-failover.session-ttl` | `8h` | Redis session TTL. |
