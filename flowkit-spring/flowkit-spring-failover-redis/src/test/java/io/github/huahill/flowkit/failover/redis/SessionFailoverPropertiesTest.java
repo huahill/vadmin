@@ -12,9 +12,12 @@ import io.github.huahill.flowkit.runtime.web.PublicPathPrefixAutoConfiguration;
 import io.github.huahill.flowkit.runtime.web.PublicPathPrefixFilter;
 import java.time.Duration;
 import java.util.List;
+import java.util.Properties;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
+import org.springframework.boot.info.BuildProperties;
+import org.springframework.boot.info.GitProperties;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
@@ -32,6 +35,7 @@ class SessionFailoverPropertiesTest {
         var properties = new SessionFailoverProperties();
         assertThat(properties.isEnabled()).isFalse();
         assertThat(properties.getMode()).isEqualTo(Mode.ALL);
+        assertThat(properties.getVersion()).isEqualTo(SessionFailoverProperties.AUTO_VERSION);
         assertThat(properties.getDefaultScope().getCookieName()).isEqualTo("FLOWKIT_SID");
         assertThat(properties.getDefaultScope().isPassthroughForeignSessions()).isFalse();
         assertThat(SessionScope.defaultScope().cookieName()).isEqualTo("FLOWKIT_SID");
@@ -46,9 +50,13 @@ class SessionFailoverPropertiesTest {
 
         @SuppressWarnings("unchecked")
         ObjectProvider<RedisConnectionFactory> factoryProvider = mock(ObjectProvider.class);
+        @SuppressWarnings("unchecked")
+        ObjectProvider<BuildProperties> buildProvider = mock(ObjectProvider.class);
+        @SuppressWarnings("unchecked")
+        ObjectProvider<GitProperties> gitProvider = mock(ObjectProvider.class);
 
         var config = new FlowSessionFailoverAutoConfiguration();
-        var runtime = config.flowkitSessionFailoverRuntime(properties, factoryProvider);
+        var runtime = config.flowkitSessionFailoverRuntime(properties, factoryProvider, buildProvider, gitProvider);
         assertThat(runtime.repository()).isNull();
         verifyNoInteractions(factoryProvider);
     }
@@ -81,20 +89,88 @@ class SessionFailoverPropertiesTest {
 
         @SuppressWarnings("unchecked")
         ObjectProvider<RedisConnectionFactory> missingFactory = mock(ObjectProvider.class);
+        @SuppressWarnings("unchecked")
+        ObjectProvider<BuildProperties> emptyBuild = mock(ObjectProvider.class);
+        @SuppressWarnings("unchecked")
+        ObjectProvider<GitProperties> emptyGit = mock(ObjectProvider.class);
         var config = new FlowSessionFailoverAutoConfiguration();
-        assertThatThrownBy(() -> config.flowkitSessionFailoverRuntime(valid, missingFactory))
+        assertThatThrownBy(() -> config.flowkitSessionFailoverRuntime(valid, missingFactory, emptyBuild, emptyGit))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("spring.data.redis");
 
         @SuppressWarnings("unchecked")
         ObjectProvider<RedisConnectionFactory> presentFactory = mock(ObjectProvider.class);
         when(presentFactory.getIfAvailable()).thenReturn(mock(RedisConnectionFactory.class));
-        var runtime = config.flowkitSessionFailoverRuntime(valid, presentFactory);
+        var runtime = config.flowkitSessionFailoverRuntime(valid, presentFactory, emptyBuild, emptyGit);
         try {
             assertThat(runtime.repository()).isNotNull();
+            assertThat(runtime.repository().envelopeVersion()).isEqualTo(SessionFailoverProperties.FALLBACK_VERSION);
         } finally {
             runtime.destroy();
         }
+    }
+
+    @Test
+    void resolvesAutoEnvelopeVersionFromBuildAndGitMetadataAndHonorsExplicitOverride() {
+        var buildEntries = new Properties();
+        buildEntries.setProperty("version", "1.2.3");
+        buildEntries.setProperty("time", "1798287600000");
+        var buildProps = new BuildProperties(buildEntries);
+
+        var gitEntries = new Properties();
+        gitEntries.setProperty("commit.id", "fc0b065c1234567890abcdef");
+        var gitProps = new GitProperties(gitEntries);
+
+        var resolvedWithBoth = SessionEnvelopeVersionResolver.resolve("auto", buildProps, gitProps);
+        assertThat(resolvedWithBoth.autoMode()).isTrue();
+        assertThat(resolvedWithBoth.fellBackToDefault()).isFalse();
+        assertThat(resolvedWithBoth.effectiveVersion())
+                .startsWith("auto:1.2.3@")
+                .endsWith("@fc0b065");
+
+        var resolvedBuildOnly = SessionEnvelopeVersionResolver.resolve("auto", buildProps, null);
+        assertThat(resolvedBuildOnly.effectiveVersion()).startsWith("auto:1.2.3@");
+        assertThat(resolvedBuildOnly.fellBackToDefault()).isFalse();
+
+        var resolvedFallback = SessionEnvelopeVersionResolver.resolve("auto", null, null);
+        assertThat(resolvedFallback.effectiveVersion()).isEqualTo("v1");
+        assertThat(resolvedFallback.autoMode()).isTrue();
+        assertThat(resolvedFallback.fellBackToDefault()).isTrue();
+
+        // Spring Boot 4 reproducible-build sentinel timestamp (1980-02-01T00:00:00Z) on a SNAPSHOT
+        // is ignored so startup does not silently pretend to have a per-build discriminator.
+        var sentinelSnapshot = SessionEnvelopeVersionResolver.resolveMetadata(
+                "0.0.1-SNAPSHOT", SessionEnvelopeVersionResolver.REPRODUCIBLE_BUILD_SENTINEL, null);
+        assertThat(sentinelSnapshot.effectiveVersion()).isEqualTo("v1");
+        assertThat(sentinelSnapshot.fellBackToDefault()).isTrue();
+
+        // A release version without build time still provides a deterministic per-release version,
+        // and a SNAPSHOT with a git commit provides a deterministic per-commit version.
+        var releaseOnly = SessionEnvelopeVersionResolver.resolveMetadata(
+                "1.4.0", SessionEnvelopeVersionResolver.REPRODUCIBLE_BUILD_SENTINEL, null);
+        assertThat(releaseOnly.effectiveVersion()).isEqualTo("auto:1.4.0");
+        assertThat(releaseOnly.fellBackToDefault()).isFalse();
+
+        var snapshotWithGit = SessionEnvelopeVersionResolver.resolveMetadata(
+                "0.0.1-SNAPSHOT", SessionEnvelopeVersionResolver.REPRODUCIBLE_BUILD_SENTINEL, "fc0b065");
+        assertThat(snapshotWithGit.effectiveVersion()).isEqualTo("auto:0.0.1-SNAPSHOT@fc0b065");
+        assertThat(snapshotWithGit.fellBackToDefault()).isFalse();
+
+        var explicit = SessionEnvelopeVersionResolver.resolve("v2", buildProps, gitProps);
+        assertThat(explicit.effectiveVersion()).isEqualTo("v2");
+        assertThat(explicit.autoMode()).isFalse();
+        assertThat(explicit.fellBackToDefault()).isFalse();
+
+        contextRunner
+                .withBean(RedisConnectionFactory.class, () -> mock(RedisConnectionFactory.class))
+                .withBean(BuildProperties.class, () -> buildProps)
+                .withBean(GitProperties.class, () -> gitProps)
+                .withPropertyValues("flowkit.session-failover.enabled=true")
+                .run(context -> {
+                    var runtime = context.getBean(FlowSessionFailoverAutoConfiguration.FailoverRuntime.class);
+                    assertThat(runtime.repository().envelopeVersion())
+                            .isEqualTo(resolvedWithBoth.effectiveVersion());
+                });
     }
 
     @Test

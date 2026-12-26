@@ -89,7 +89,11 @@ flowkit:
   session-failover:
     enabled: true
     mode: coexist
-    version: v1
+    # Default is "auto": derives a deterministic per-build version from
+    # META-INF/build-info.properties (set <time>${maven.build.timestamp}</time> on Boot 4
+    # for SNAPSHOT builds) and/or git.properties, falling back to "v1" when absent.
+    # Set an explicit value (e.g. v1/v2) to manage cross-release invalidation manually.
+    version: auto
     key-prefix: "my-app:session:"
     bypass-paths:
       - /api
@@ -124,3 +128,10 @@ For your own business views:
 4. Keep `management.health.redis.enabled=false` if you want Kubernetes
    readiness probes to remain independent of transient Redis blips while
    failover endpoints return explicit `503`.
+5. Avoid passing `this`-capturing lambdas or bound method references as
+   `ValueProvider` to `Grid.addColumn(...)` on views that hold `Grid` or
+   `Grid.Column` fields: Vaadin `Grid` wraps `ValueProvider` inside its own
+   `SerializedLambda`, which can trigger a JDK cyclic-deserialization
+   `ClassCastException` during failover. Use explicit non-lambda
+   `ValueProvider` implementations and verify serialization from attached `UI`,
+   `Grid`, and `Grid.Column` roots.

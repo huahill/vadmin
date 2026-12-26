@@ -25,9 +25,18 @@ public class SessionFailoverProperties {
         COEXIST
     }
 
+    /**
+     * Automatic per-build envelope version derived from Spring Boot {@code BuildProperties}
+     * and/or {@code GitProperties}, falling back to {@link #FALLBACK_VERSION} when absent.
+     */
+    public static final String AUTO_VERSION = "auto";
+
+    /** Fallback envelope version used when {@link #AUTO_VERSION} finds no build or git metadata. */
+    public static final String FALLBACK_VERSION = "v1";
+
     private boolean enabled;
     private Mode mode = Mode.ALL;
-    private String version = "v1";
+    private String version = AUTO_VERSION;
     private String keyPrefix = "flowkit:session:";
     private Duration sessionTtl = Duration.ofHours(8);
     private Duration leaseDuration = Duration.ofSeconds(15);
@@ -61,6 +70,14 @@ public class SessionFailoverProperties {
         this.mode = mode;
     }
 
+    /**
+     * Session envelope schema version. Defaults to {@value #AUTO_VERSION}, which derives a
+     * deterministic per-build fingerprint from Spring Boot {@code BuildProperties} and/or
+     * {@code GitProperties} so new releases cleanly reset incompatible Java-serialized Vaadin
+     * sessions while identical replicas share the exact same version. Set an explicit value
+     * (for example {@code v1}, {@code v2}, or {@code ${APP_IMAGE_TAG}}) to manage invalidation
+     * manually.
+     */
     public String getVersion() {
         return version;
     }
