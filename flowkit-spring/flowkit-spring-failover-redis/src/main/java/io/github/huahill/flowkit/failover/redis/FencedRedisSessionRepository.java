@@ -142,17 +142,32 @@ public final class FencedRedisSessionRepository implements AutoCloseable {
 
     private final RedisConnectionFactory connectionFactory;
     private final SessionFailoverProperties properties;
+    private final String envelopeVersion;
     private final ScheduledExecutorService renewer;
 
     public FencedRedisSessionRepository(RedisConnectionFactory connectionFactory,
                                         SessionFailoverProperties properties) {
+        this(connectionFactory, properties, properties.getVersion());
+    }
+
+    public FencedRedisSessionRepository(RedisConnectionFactory connectionFactory,
+                                        SessionFailoverProperties properties,
+                                        String envelopeVersion) {
         this.connectionFactory = connectionFactory;
         this.properties = properties;
+        if (envelopeVersion == null || envelopeVersion.isBlank()) {
+            throw new IllegalArgumentException("envelopeVersion must not be blank");
+        }
+        this.envelopeVersion = envelopeVersion.trim();
         this.renewer = Executors.newSingleThreadScheduledExecutor(runnable -> {
             Thread thread = new Thread(runnable, "flowkit-session-lease-renewer");
             thread.setDaemon(true);
             return thread;
         });
+    }
+
+    public String envelopeVersion() {
+        return envelopeVersion;
     }
 
     public Lease acquireLease(String sessionId) {
@@ -202,7 +217,7 @@ public final class FencedRedisSessionRepository implements AutoCloseable {
         if (raw == null || raw.length == 0) {
             return LoadResult.missing();
         }
-        var decoded = SessionEnvelope.decode(properties.getVersion(), raw);
+        var decoded = SessionEnvelope.decode(envelopeVersion, raw);
         return decoded.status() == DecodeStatus.LOADED
                 ? LoadResult.loaded(decoded.snapshot())
                 : LoadResult.incompatible();
@@ -210,7 +225,7 @@ public final class FencedRedisSessionRepository implements AutoCloseable {
 
     public boolean saveAndRelease(Lease lease, SessionSnapshot snapshot) throws IOException {
         lease.stopRenewal();
-        byte[] encoded = SessionEnvelope.encode(properties.getVersion(), snapshot);
+        byte[] encoded = SessionEnvelope.encode(envelopeVersion, snapshot);
         long ttlMs = properties.getSessionTtl().toMillis();
         Long result = execute(connection -> connection.scriptingCommands().eval(
                 SAVE_AND_RELEASE_SCRIPT,

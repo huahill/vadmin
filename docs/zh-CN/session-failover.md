@@ -77,7 +77,10 @@ flowkit:
   session-failover:
     enabled: true
     mode: coexist
-    version: v1
+    # 默认值为 auto：自动从 META-INF/build-info.properties（Spring Boot 4 的 SNAPSHOT
+    # 构建建议配置 <time>${maven.build.timestamp}</time>）和/或 git.properties 派生
+    # 同构建多副本一致的版本指纹，缺失时回退为 v1；如需手动控制，可显式指定固定值（如 v1/v2）。
+    version: auto
     key-prefix: "my-app:session:"
     bypass-paths:
       - /api
@@ -105,4 +108,8 @@ FlowKit 内置的管理外壳与系统视图（`DefaultMainLayout`、`UsersView`
 3. **严禁将明文凭据写入 Vaadin 组件 `StateNode`**（如密码、Bearer/Access Token、API Key），
    避免明文随组件树进入 Redis；
 4. 若不希望 Redis 瞬时抖动触发 K8s readiness 摘流，保持 `management.health.redis.enabled=false`，
-   由故障接管过滤器按需返回明确 `503`。
+   由故障接管过滤器按需返回明确 `503`；
+5. 持有 `Grid` 或 `Grid.Column` 字段的视图，不要向 `Grid.addColumn(ValueProvider)` 传入捕获 `this`
+   的 Lambda 或方法引用（Vaadin `Grid` 内部会再套一层 `SerializedLambda`，可能触发 JDK 循环反序列化
+   `ClassCastException`），应改用显式非 Lambda `ValueProvider` 实现，并在单测中从挂载 `UI`、`Grid`
+   与各 `Grid.Column` 多入口校验反序列化。
