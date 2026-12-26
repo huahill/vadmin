@@ -34,7 +34,7 @@ import io.github.huahill.flowkit.contracts.navigation.PagedResult;
 import io.github.huahill.flowkit.flow.navigation.AdminModuleRegistry;
 import io.github.huahill.flowkit.platform.access.ExternalGrantStore;
 import io.github.huahill.flowkit.platform.access.GrantPermissionUseCase;
-import io.github.huahill.flowkit.runtime.spring.FlowBeanResolver;
+import io.github.huahill.flowkit.runtime.spring.FlowBeanResolverBridge;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.ObjectInputStream;
@@ -93,7 +93,7 @@ class SystemViewsSerializationTest {
 
         var recoveredQueries = newNonSerializableQueries();
         try (var context = newRecoveryContext(recoveredQueries, null);
-             var ignored = FlowBeanResolver.bind(context)) {
+             var ignored = FlowBeanResolverBridge.bind(context)) {
             restored.localeChange(new LocaleChangeEvent(ui, Locale.US));
             assertThat(restored.getPageTitle()).contains("system.users.title");
             verify(recoveredQueries, atLeastOnce()).users(any(PagedQuery.class));
@@ -115,7 +115,7 @@ class SystemViewsSerializationTest {
 
         var recoveredQueries = newNonSerializableQueries();
         try (var context = newRecoveryContext(recoveredQueries, null);
-             var ignored = FlowBeanResolver.bind(context)) {
+             var ignored = FlowBeanResolverBridge.bind(context)) {
             restored.localeChange(new LocaleChangeEvent(ui, Locale.US));
             assertThat(restored.getPageTitle()).contains("system.roles.title");
             verify(recoveredQueries, atLeastOnce()).roles(any(PagedQuery.class));
@@ -131,7 +131,7 @@ class SystemViewsSerializationTest {
 
         var recoveredQueries = newNonSerializableQueries();
         try (var context = newRecoveryContext(recoveredQueries, null);
-             var ignored = FlowBeanResolver.bind(context)) {
+             var ignored = FlowBeanResolverBridge.bind(context)) {
             restored.localeChange(new LocaleChangeEvent(ui, Locale.US));
             assertThat(restored.getPageTitle()).contains("system.permissions.title");
             verify(recoveredQueries, atLeastOnce()).permissions(any(PagedQuery.class));
@@ -147,7 +147,7 @@ class SystemViewsSerializationTest {
 
         var recoveredQueries = newNonSerializableQueries();
         try (var context = newRecoveryContext(recoveredQueries, null);
-             var ignored = FlowBeanResolver.bind(context)) {
+             var ignored = FlowBeanResolverBridge.bind(context)) {
             restored.localeChange(new LocaleChangeEvent(ui, Locale.US));
             assertThat(restored.getPageTitle()).contains("system.audit.title");
             verify(recoveredQueries, atLeastOnce()).audit(any(PagedQuery.class));
@@ -172,7 +172,7 @@ class SystemViewsSerializationTest {
         var recoveredQueries = newNonSerializableQueries();
         var recoveredGrants = mock(ExternalGrantService.class);
         try (var context = newRecoveryContext(recoveredQueries, recoveredGrants);
-             var ignored = FlowBeanResolver.bind(context)) {
+             var ignored = FlowBeanResolverBridge.bind(context)) {
             restoredGrants.localeChange(new LocaleChangeEvent(ui, Locale.US));
             assertThat(restoredGrants.getPageTitle()).contains("system.external-grants.title");
             restoredHome.localeChange(new LocaleChangeEvent(ui, Locale.US));

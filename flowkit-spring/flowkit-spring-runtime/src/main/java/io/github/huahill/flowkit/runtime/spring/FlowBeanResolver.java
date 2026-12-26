@@ -1,70 +1,82 @@
 package io.github.huahill.flowkit.runtime.spring;
 
-import com.vaadin.flow.server.VaadinServletRequest;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
-import org.springframework.context.ApplicationContext;
-import org.springframework.web.context.support.WebApplicationContextUtils;
+import java.util.function.Supplier;
 
 /**
- * Resolves Spring beans for Vaadin Flow views after session deserialization so views can keep
- * service dependencies {@code transient} instead of serializing Spring proxies into Redis.
+ * Runtime-neutral bean resolver for Vaadin Flow views after session deserialization so views can
+ * keep service dependencies {@code transient} instead of serializing container proxies into Redis.
  */
 public final class FlowBeanResolver {
 
-    private static final AtomicReference<ApplicationContext> ACTIVE_CONTEXT = new AtomicReference<>();
+    private static final AtomicReference<FlowBeanLookup> ACTIVE_LOOKUP = new AtomicReference<>();
+    private static final AtomicReference<Supplier<FlowBeanLookup>> REQUEST_LOOKUP_SUPPLIER = new AtomicReference<>();
 
     private FlowBeanResolver() {
     }
 
-    /** Registers the active Spring {@link ApplicationContext} and returns a handle that clears it on close. */
-    public static AutoCloseable bind(ApplicationContext context) {
-        Objects.requireNonNull(context, "context");
-        ApplicationContext previous = ACTIVE_CONTEXT.getAndSet(context);
-        return () -> ACTIVE_CONTEXT.compareAndSet(context, previous);
+    /** Registers the active {@link FlowBeanLookup} and returns a handle that restores the previous lookup on close. */
+    public static AutoCloseable bind(FlowBeanLookup lookup) {
+        Objects.requireNonNull(lookup, "lookup");
+        FlowBeanLookup previous = ACTIVE_LOOKUP.getAndSet(lookup);
+        return () -> ACTIVE_LOOKUP.compareAndSet(lookup, previous);
     }
 
-    static void setApplicationContext(ApplicationContext context) {
-        ACTIVE_CONTEXT.set(context);
+    /** Registers an optional per-request lookup supplier (for example ServletContext-backed web container lookup). */
+    public static AutoCloseable bindRequestLookup(Supplier<FlowBeanLookup> supplier) {
+        Objects.requireNonNull(supplier, "supplier");
+        Supplier<FlowBeanLookup> previous = REQUEST_LOOKUP_SUPPLIER.getAndSet(supplier);
+        return () -> REQUEST_LOOKUP_SUPPLIER.compareAndSet(supplier, previous);
     }
 
-    static void clearApplicationContext(ApplicationContext context) {
-        ACTIVE_CONTEXT.compareAndSet(context, null);
+    static void setLookup(FlowBeanLookup lookup) {
+        ACTIVE_LOOKUP.set(lookup);
     }
 
-    /** Resolves a required Spring bean from the current Vaadin web context or active application context. */
+    static void clearLookup(FlowBeanLookup lookup) {
+        ACTIVE_LOOKUP.compareAndSet(lookup, null);
+    }
+
+    static void setRequestLookupSupplier(Supplier<FlowBeanLookup> supplier) {
+        REQUEST_LOOKUP_SUPPLIER.set(supplier);
+    }
+
+    static void clearRequestLookupSupplier(Supplier<FlowBeanLookup> supplier) {
+        REQUEST_LOOKUP_SUPPLIER.compareAndSet(supplier, null);
+    }
+
+    /** Resolves a required bean from the current request lookup or active container lookup. */
     public static <T> T resolve(Class<T> beanType) {
         Objects.requireNonNull(beanType, "beanType");
-        ApplicationContext context = locateContext();
-        if (context == null) {
-            throw new IllegalStateException("No active Spring ApplicationContext available to resolve "
+        FlowBeanLookup lookup = locateLookup();
+        if (lookup == null) {
+            throw new IllegalStateException("No active FlowBeanLookup available to resolve "
                     + beanType.getName() + " after deserialization");
         }
-        return context.getBean(beanType);
+        return lookup.find(beanType).orElseThrow(() -> new IllegalStateException(
+                "No bean of type " + beanType.getName() + " available after deserialization"));
     }
 
-    /** Resolves an optional Spring bean if an active context and matching bean exist. */
+    /** Resolves an optional bean if an active lookup and matching bean exist. */
     public static <T> Optional<T> resolveIfPresent(Class<T> beanType) {
         Objects.requireNonNull(beanType, "beanType");
-        ApplicationContext context = locateContext();
-        if (context == null) {
+        FlowBeanLookup lookup = locateLookup();
+        if (lookup == null) {
             return Optional.empty();
         }
-        return Optional.ofNullable(context.getBeanProvider(beanType).getIfAvailable());
+        return lookup.find(beanType);
     }
 
-    private static ApplicationContext locateContext() {
-        VaadinServletRequest request = VaadinServletRequest.getCurrent();
-        if (request != null) {
-            var httpRequest = request.getHttpServletRequest();
-            if (httpRequest != null && httpRequest.getServletContext() != null) {
-                var webContext = WebApplicationContextUtils.getWebApplicationContext(httpRequest.getServletContext());
-                if (webContext != null) {
-                    return webContext;
-                }
+    private static FlowBeanLookup locateLookup() {
+        Supplier<FlowBeanLookup> supplier = REQUEST_LOOKUP_SUPPLIER.get();
+        if (supplier != null) {
+            FlowBeanLookup requestLookup = supplier.get();
+            if (requestLookup != null) {
+                return requestLookup;
             }
         }
-        return ACTIVE_CONTEXT.get();
+        return ACTIVE_LOOKUP.get();
     }
 }

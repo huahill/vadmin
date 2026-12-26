@@ -8,16 +8,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Properties;
-import org.springframework.boot.info.BuildProperties;
-import org.springframework.boot.info.GitProperties;
 
 /**
- * Resolves the effective session envelope schema version from configuration and standard
- * build/VCS metadata files ({@code META-INF/build-info.properties}, {@code git.properties}).
+ * Runtime-neutral resolver for the effective session envelope schema version from configuration
+ * and standard build/VCS metadata files ({@code META-INF/build-info.properties},
+ * {@code git.properties}).
  *
- * <p>Core resolution uses plain JDK {@link Properties} and {@link ClassLoader} lookup so it
- * stays decoupled from any single runtime framework; Spring Boot {@link BuildProperties} and
- * {@link GitProperties} beans are accepted as optional overrides when present.</p>
+ * <p>Uses only standard JDK {@link Properties} and {@link ClassLoader} lookup so it can be shared
+ * unchanged across Spring Boot, Quarkus, Helidon, or plain Servlet runtimes.</p>
  */
 final class SessionEnvelopeVersionResolver {
 
@@ -37,21 +35,19 @@ final class SessionEnvelopeVersionResolver {
     }
 
     static ResolvedVersion resolve(String configuredVersion,
-                                   BuildProperties buildProperties,
-                                   GitProperties gitProperties) {
+                                   String buildVersion,
+                                   Instant buildTime,
+                                   String gitCommit) {
         String trimmed = configuredVersion == null ? "" : configuredVersion.trim();
         if (!SessionFailoverProperties.AUTO_VERSION.equalsIgnoreCase(trimmed)) {
             return new ResolvedVersion(trimmed, false, false);
         }
-
-        String buildVersion = buildProperties == null ? null : trimToNull(buildProperties.getVersion());
-        Instant buildTime = buildProperties == null ? null : buildProperties.getTime();
-        String gitCommit = extractGitCommit(gitProperties);
-
-        if (buildVersion == null && buildTime == null && gitCommit == null) {
+        String cleanBuildVersion = trimToNull(buildVersion);
+        String cleanGitCommit = abbreviateCommit(trimToNull(gitCommit));
+        if (cleanBuildVersion == null && buildTime == null && cleanGitCommit == null) {
             return resolveFromClasspath(trimmed, Thread.currentThread().getContextClassLoader());
         }
-        return resolveMetadata(buildVersion, buildTime, gitCommit);
+        return resolveMetadata(cleanBuildVersion, buildTime, cleanGitCommit);
     }
 
     static ResolvedVersion resolveFromClasspath(String configuredVersion, ClassLoader classLoader) {
@@ -75,7 +71,7 @@ final class SessionEnvelopeVersionResolver {
     static ResolvedVersion resolveMetadata(String buildVersion, Instant buildTime, String gitCommit) {
         String cleanVersion = trimToNull(buildVersion);
         Instant usableTime = isUsableBuildTime(buildTime) ? buildTime : null;
-        String cleanCommit = trimToNull(gitCommit);
+        String cleanCommit = abbreviateCommit(trimToNull(gitCommit));
 
         // A bare -SNAPSHOT version without a real build timestamp or git commit stays identical
         // across rebuilds; fall back so startup logs clearly flag that auto-versioning is inactive.
@@ -105,14 +101,6 @@ final class SessionEnvelopeVersionResolver {
 
     private static boolean isUsableBuildTime(Instant buildTime) {
         return buildTime != null && !REPRODUCIBLE_BUILD_SENTINEL.equals(buildTime);
-    }
-
-    private static String extractGitCommit(GitProperties gitProperties) {
-        if (gitProperties == null) {
-            return null;
-        }
-        String commit = trimToNull(gitProperties.getShortCommitId());
-        return commit != null ? commit : abbreviateCommit(trimToNull(gitProperties.getCommitId()));
     }
 
     private static String abbreviateCommit(String commitId) {

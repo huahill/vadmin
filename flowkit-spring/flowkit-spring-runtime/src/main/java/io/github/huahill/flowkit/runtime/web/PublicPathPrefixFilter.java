@@ -3,6 +3,7 @@ package io.github.huahill.flowkit.runtime.web;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpFilter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpServletResponseWrapper;
@@ -10,26 +11,26 @@ import java.io.IOException;
 import java.net.URI;
 import java.util.Locale;
 import java.util.Objects;
-import org.springframework.core.Ordered;
-import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
  * Rewrites outbound redirects and root-scoped cookies for a gateway that strips a public
  * path prefix before the servlet container receives the request.
  *
- * <p>Setting {@code server.servlet.context-path} would make the application expect that prefix
- * on an already-stripped request path. Instead, this filter runs immediately after Spring Boot's
- * {@code ForwardedHeaderFilter} and before Spring Security, turning same-host redirects and
- * root-scoped cookies into paths under the public prefix. When no prefix is active, responses
- * pass through unwrapped and unchanged.</p>
+ * <p>Setting a servlet {@code context-path} would make the application expect that prefix on
+ * an already-stripped request path. Instead, this standard Jakarta {@link HttpFilter} runs
+ * immediately after forwarded-header handling and before security/session failover, turning
+ * same-host redirects and root-scoped cookies into paths under the public prefix. When no
+ * prefix is active, responses pass through unwrapped and unchanged.</p>
  */
-public final class PublicPathPrefixFilter extends OncePerRequestFilter {
+public final class PublicPathPrefixFilter extends HttpFilter {
 
     /**
-     * Immediately after Boot's {@code ForwardedHeaderFilter} ({@link Ordered#HIGHEST_PRECEDENCE})
-     * and well before Spring Security ({@code -100}) and session failover ({@code HIGHEST_PRECEDENCE + 10}).
+     * Immediately after forwarded-header processing ({@code Integer.MIN_VALUE}) and well before
+     * security ({@code -100}) and session failover ({@code Integer.MIN_VALUE + 10}).
      */
-    public static final int FILTER_ORDER = Ordered.HIGHEST_PRECEDENCE + 1;
+    public static final int FILTER_ORDER = Integer.MIN_VALUE + 1;
+
+    private static final String ALREADY_FILTERED_ATTR = PublicPathPrefixFilter.class.getName() + ".FILTERED";
 
     private final boolean enabled;
     private final String staticPrefix;
@@ -38,37 +39,54 @@ public final class PublicPathPrefixFilter extends OncePerRequestFilter {
     private final boolean rewriteCookies;
 
     public PublicPathPrefixFilter(String prefix) {
-        this.enabled = true;
-        this.staticPrefix = normalize(prefix);
-        this.headerName = "";
-        this.rewriteRedirects = true;
-        this.rewriteCookies = true;
+        this(true, prefix, "", true, true);
     }
 
     public PublicPathPrefixFilter(PublicPathPrefixProperties properties) {
-        Objects.requireNonNull(properties, "properties");
-        this.enabled = properties.isEnabled();
-        this.staticPrefix = this.enabled ? normalize(properties.getPath()) : "";
-        this.headerName = properties.getHeaderName() == null ? "" : properties.getHeaderName().trim();
-        this.rewriteRedirects = properties.isRewriteRedirects();
-        this.rewriteCookies = properties.isRewriteCookies();
+        this(
+                Objects.requireNonNull(properties, "properties").isEnabled(),
+                properties.getPath(),
+                properties.getHeaderName(),
+                properties.isRewriteRedirects(),
+                properties.isRewriteCookies());
+    }
+
+    public PublicPathPrefixFilter(boolean enabled,
+                                  String prefix,
+                                  String headerName,
+                                  boolean rewriteRedirects,
+                                  boolean rewriteCookies) {
+        this.enabled = enabled;
+        this.staticPrefix = this.enabled ? normalize(prefix) : "";
+        this.headerName = headerName == null ? "" : headerName.trim();
+        this.rewriteRedirects = rewriteRedirects;
+        this.rewriteCookies = rewriteCookies;
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    FilterChain filterChain) throws ServletException, IOException {
-        if (!enabled) {
+    protected void doFilter(HttpServletRequest request,
+                            HttpServletResponse response,
+                            FilterChain filterChain) throws ServletException, IOException {
+        if (Boolean.TRUE.equals(request.getAttribute(ALREADY_FILTERED_ATTR))) {
             filterChain.doFilter(request, response);
             return;
         }
-        String effectivePrefix = resolvePrefix(request);
-        if (effectivePrefix.isEmpty()) {
-            filterChain.doFilter(request, response);
-            return;
+        request.setAttribute(ALREADY_FILTERED_ATTR, Boolean.TRUE);
+        try {
+            if (!enabled) {
+                filterChain.doFilter(request, response);
+                return;
+            }
+            String effectivePrefix = resolvePrefix(request);
+            if (effectivePrefix.isEmpty()) {
+                filterChain.doFilter(request, response);
+                return;
+            }
+            filterChain.doFilter(request,
+                    new PrefixingResponse(request, response, effectivePrefix, rewriteRedirects, rewriteCookies));
+        } finally {
+            request.removeAttribute(ALREADY_FILTERED_ATTR);
         }
-        filterChain.doFilter(request,
-                new PrefixingResponse(request, response, effectivePrefix, rewriteRedirects, rewriteCookies));
     }
 
     private String resolvePrefix(HttpServletRequest request) {

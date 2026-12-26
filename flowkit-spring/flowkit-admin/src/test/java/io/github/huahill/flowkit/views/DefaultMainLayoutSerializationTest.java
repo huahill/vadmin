@@ -13,7 +13,7 @@ import io.github.huahill.flowkit.contracts.auth.CurrentUser;
 import io.github.huahill.flowkit.contracts.auth.CurrentUserProvider;
 import io.github.huahill.flowkit.contracts.auth.PermissionCode;
 import io.github.huahill.flowkit.flow.navigation.AdminModuleRegistry;
-import io.github.huahill.flowkit.runtime.spring.FlowBeanResolver;
+import io.github.huahill.flowkit.runtime.spring.FlowBeanResolverBridge;
 import io.github.huahill.flowkit.shell.AdminShellProperties;
 import io.github.huahill.flowkit.springflow.i18n.AdminLocalePreference;
 import io.github.huahill.flowkit.springflow.i18n.CompositeAdminI18NProvider;
@@ -85,7 +85,7 @@ class DefaultMainLayoutSerializationTest {
         context.getBeanFactory().registerSingleton("shell", new AdminShellProperties());
         context.refresh();
 
-        try (var ignored = FlowBeanResolver.bind(context)) {
+        try (var ignored = FlowBeanResolverBridge.bind(context)) {
             restored.localeChange(new LocaleChangeEvent(ui, Locale.US));
             assertThat(restored.isDrawerOpened()).isTrue();
         } finally {

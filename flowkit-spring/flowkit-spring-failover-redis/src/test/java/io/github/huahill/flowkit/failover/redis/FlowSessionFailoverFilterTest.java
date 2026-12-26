@@ -28,9 +28,10 @@ class FlowSessionFailoverFilterTest {
     void setUp() throws Exception {
         redisServer = LocalRedisTestServer.startOrSkip();
         connectionFactory = redisServer.newConnectionFactory(Duration.ofSeconds(1));
-        repoNodeA = new FencedRedisSessionRepository(connectionFactory, baseProperties("v1"));
-        repoNodeB = new FencedRedisSessionRepository(connectionFactory, baseProperties("v1"));
-        repoNodeCV2 = new FencedRedisSessionRepository(connectionFactory, baseProperties("v2"));
+        var redisClient = new SpringDataRedisSessionStoreClient(connectionFactory);
+        repoNodeA = new FencedRedisSessionRepository(redisClient, baseProperties("v1"));
+        repoNodeB = new FencedRedisSessionRepository(redisClient, baseProperties("v1"));
+        repoNodeCV2 = new FencedRedisSessionRepository(redisClient, baseProperties("v2"));
     }
 
     @AfterEach

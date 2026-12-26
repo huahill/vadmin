@@ -121,18 +121,20 @@ class SessionFailoverPropertiesTest {
         gitEntries.setProperty("commit.id", "fc0b065c1234567890abcdef");
         var gitProps = new GitProperties(gitEntries);
 
-        var resolvedWithBoth = SessionEnvelopeVersionResolver.resolve("auto", buildProps, gitProps);
+        var resolvedWithBoth = SessionEnvelopeVersionResolver.resolve(
+                "auto", buildProps.getVersion(), buildProps.getTime(), gitProps.getShortCommitId());
         assertThat(resolvedWithBoth.autoMode()).isTrue();
         assertThat(resolvedWithBoth.fellBackToDefault()).isFalse();
         assertThat(resolvedWithBoth.effectiveVersion())
                 .startsWith("auto:1.2.3@")
                 .endsWith("@fc0b065");
 
-        var resolvedBuildOnly = SessionEnvelopeVersionResolver.resolve("auto", buildProps, null);
+        var resolvedBuildOnly = SessionEnvelopeVersionResolver.resolve(
+                "auto", buildProps.getVersion(), buildProps.getTime(), null);
         assertThat(resolvedBuildOnly.effectiveVersion()).startsWith("auto:1.2.3@");
         assertThat(resolvedBuildOnly.fellBackToDefault()).isFalse();
 
-        var resolvedFallback = SessionEnvelopeVersionResolver.resolve("auto", null, null);
+        var resolvedFallback = SessionEnvelopeVersionResolver.resolve("auto", null, null, null);
         assertThat(resolvedFallback.effectiveVersion()).isEqualTo("v1");
         assertThat(resolvedFallback.autoMode()).isTrue();
         assertThat(resolvedFallback.fellBackToDefault()).isTrue();
@@ -156,7 +158,8 @@ class SessionFailoverPropertiesTest {
         assertThat(snapshotWithGit.effectiveVersion()).isEqualTo("auto:0.0.1-SNAPSHOT@fc0b065");
         assertThat(snapshotWithGit.fellBackToDefault()).isFalse();
 
-        var explicit = SessionEnvelopeVersionResolver.resolve("v2", buildProps, gitProps);
+        var explicit = SessionEnvelopeVersionResolver.resolve(
+                "v2", buildProps.getVersion(), buildProps.getTime(), gitProps.getShortCommitId());
         assertThat(explicit.effectiveVersion()).isEqualTo("v2");
         assertThat(explicit.autoMode()).isFalse();
         assertThat(explicit.fellBackToDefault()).isFalse();
