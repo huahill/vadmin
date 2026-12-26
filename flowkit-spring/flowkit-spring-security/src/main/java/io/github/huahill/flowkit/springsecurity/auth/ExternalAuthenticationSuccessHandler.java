@@ -24,8 +24,14 @@ public final class ExternalAuthenticationSuccessHandler implements Authenticatio
 
     public ExternalAuthenticationSuccessHandler(ExternalAccessResolver resolver,
                                                 AuthenticationSuccessHandler successHandler) {
+        this(resolver, successHandler, new OidcAccessDeniedFailureHandler());
+    }
+
+    public ExternalAuthenticationSuccessHandler(ExternalAccessResolver resolver,
+                                                AuthenticationSuccessHandler successHandler,
+                                                OidcAccessDeniedFailureHandler deniedFailureHandler) {
         this(resolver, new OidcExternalIdentityFactory(), new HttpSessionSecurityContextRepository(), successHandler,
-                new OidcAccessDeniedFailureHandler());
+                deniedFailureHandler);
     }
 
     ExternalAuthenticationSuccessHandler(ExternalAccessResolver resolver, OidcExternalIdentityFactory identityFactory,

@@ -119,7 +119,8 @@ public class SpringSecurityConfiguration {
                                             OidcLoginAvailability oidcLoginAvailability,
                                             ObjectProvider<ExternalIdentityMapper> identityMappers,
                                             ObjectProvider<ExternalAccessResolver> externalResolvers,
-                                            VaadinDefaultRequestCache requestCache) throws Exception {
+                                            VaadinDefaultRequestCache requestCache,
+                                            Environment environment) throws Exception {
         http.authenticationProvider(authenticationProvider);
         http.addFilterBefore(new AuthenticationVersionFilter(sessionLookup), AuthorizationFilter.class);
         http.authorizeHttpRequests(authorize -> authorize
@@ -127,39 +128,56 @@ public class SpringSecurityConfiguration {
                 .requestMatchers("/VAADIN/**").permitAll());
         http.with(VaadinSecurityConfigurer.vaadin(), configurer -> configurer.loginView(LoginView.class));
         if (oidcLoginAvailability.isAvailable()) {
+            String loginPath = OidcAccessDeniedFailureHandler.resolveLoginPath(
+                    environment.getProperty("vaadin.url-mapping", "/*"));
+            var deniedFailureHandler = new OidcAccessDeniedFailureHandler(loginPath);
             var resolver = externalResolvers.getIfAvailable();
             AuthenticationSuccessHandler successHandler;
             if (resolver != null) {
-                successHandler = externalSuccessHandler(resolver, requestCache);
+                successHandler = externalSuccessHandler(resolver, requestCache, deniedFailureHandler);
             } else {
                 var mapper = identityMappers.getIfUnique();
                 if (mapper == null) {
                     throw new IllegalStateException("OIDC login requires exactly one ExternalIdentityMapper bean");
                 }
-                successHandler = oidcSuccessHandler(mapper, accountLookup, requestCache);
+                successHandler = oidcSuccessHandler(mapper, accountLookup, requestCache, deniedFailureHandler);
             }
             http.oauth2Login(configurer -> configurer
-                    .loginPage("/login")
+                    .loginPage(loginPath)
                     .authorizedClientRepository(discardingAuthorizedClientRepository())
                     .successHandler(successHandler)
-                    .failureHandler(new OidcAccessDeniedFailureHandler()));
+                    .failureHandler(deniedFailureHandler));
         }
         return http.build();
     }
 
     ExternalAuthenticationSuccessHandler externalSuccessHandler(ExternalAccessResolver resolver,
                                                                 VaadinDefaultRequestCache requestCache) {
+        return externalSuccessHandler(resolver, requestCache, new OidcAccessDeniedFailureHandler());
+    }
+
+    ExternalAuthenticationSuccessHandler externalSuccessHandler(ExternalAccessResolver resolver,
+                                                                VaadinDefaultRequestCache requestCache,
+                                                                OidcAccessDeniedFailureHandler deniedFailureHandler) {
         var savedRequestHandler = new VaadinSavedRequestAwareAuthenticationSuccessHandler();
         savedRequestHandler.setRequestCache(requestCache);
-        return new ExternalAuthenticationSuccessHandler(resolver, savedRequestHandler);
+        return new ExternalAuthenticationSuccessHandler(resolver, savedRequestHandler, deniedFailureHandler);
     }
 
     OidcLocalUserAuthenticationSuccessHandler oidcSuccessHandler(ExternalIdentityMapper identityMapper,
                                                                    LocalUserAccountLookup accountLookup,
                                                                    VaadinDefaultRequestCache requestCache) {
+        return oidcSuccessHandler(identityMapper, accountLookup, requestCache, new OidcAccessDeniedFailureHandler());
+    }
+
+    OidcLocalUserAuthenticationSuccessHandler oidcSuccessHandler(ExternalIdentityMapper identityMapper,
+                                                                   LocalUserAccountLookup accountLookup,
+                                                                   VaadinDefaultRequestCache requestCache,
+                                                                   OidcAccessDeniedFailureHandler deniedFailureHandler) {
         var savedRequestHandler = new VaadinSavedRequestAwareAuthenticationSuccessHandler();
         savedRequestHandler.setRequestCache(requestCache);
-        return new OidcLocalUserAuthenticationSuccessHandler(identityMapper, accountLookup, savedRequestHandler);
+        return new OidcLocalUserAuthenticationSuccessHandler(identityMapper, accountLookup, savedRequestHandler,
+                deniedFailureHandler);
     }
 
     DiscardingOAuth2AuthorizedClientRepository discardingAuthorizedClientRepository() {

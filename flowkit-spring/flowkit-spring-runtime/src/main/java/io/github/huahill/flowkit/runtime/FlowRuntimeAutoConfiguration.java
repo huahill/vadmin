@@ -1,7 +1,9 @@
 package io.github.huahill.flowkit.runtime;
 
+import com.vaadin.flow.server.VaadinServiceInitListener;
 import io.github.huahill.flowkit.runtime.aot.FlowRouteAotProcessor;
 import io.github.huahill.flowkit.runtime.spring.FlowBeanResolverBridge;
+import io.github.huahill.flowkit.runtime.web.ActiveUidlHeartbeatRequestHandler;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
@@ -23,5 +25,12 @@ public class FlowRuntimeAutoConfiguration {
     @ConditionalOnMissingBean
     FlowBeanResolverBridge flowkitBeanResolverBridge() {
         return new FlowBeanResolverBridge();
+    }
+
+    @Bean
+    @ConditionalOnMissingBean(name = "flowkitActiveUidlHeartbeatListener")
+    VaadinServiceInitListener flowkitActiveUidlHeartbeatListener() {
+        var handler = new ActiveUidlHeartbeatRequestHandler();
+        return event -> event.addRequestHandler(handler);
     }
 }

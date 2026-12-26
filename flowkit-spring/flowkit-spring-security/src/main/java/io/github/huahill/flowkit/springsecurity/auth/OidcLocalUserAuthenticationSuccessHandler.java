@@ -34,8 +34,15 @@ public final class OidcLocalUserAuthenticationSuccessHandler implements Authenti
     public OidcLocalUserAuthenticationSuccessHandler(ExternalIdentityMapper identityMapper,
                                                       LocalUserAccountLookup accountLookup,
                                                       AuthenticationSuccessHandler successHandler) {
+        this(identityMapper, accountLookup, successHandler, new OidcAccessDeniedFailureHandler());
+    }
+
+    public OidcLocalUserAuthenticationSuccessHandler(ExternalIdentityMapper identityMapper,
+                                                      LocalUserAccountLookup accountLookup,
+                                                      AuthenticationSuccessHandler successHandler,
+                                                      OidcAccessDeniedFailureHandler deniedFailureHandler) {
         this(identityMapper, accountLookup, new OidcExternalIdentityFactory(),
-                new HttpSessionSecurityContextRepository(), successHandler, new OidcAccessDeniedFailureHandler());
+                new HttpSessionSecurityContextRepository(), successHandler, deniedFailureHandler);
     }
 
     OidcLocalUserAuthenticationSuccessHandler(ExternalIdentityMapper identityMapper,

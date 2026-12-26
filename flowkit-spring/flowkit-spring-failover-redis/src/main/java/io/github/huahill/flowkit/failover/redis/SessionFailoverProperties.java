@@ -42,7 +42,8 @@ public class SessionFailoverProperties {
     private ScopeProperties frontend = ScopeProperties.defaults(
             "frontend", "FLOWKIT_FRONT_SID", "fkf.", "/", "frontend:", List.of("/app/**"), false);
     private ScopeProperties admin = ScopeProperties.defaults(
-            "admin", "FLOWKIT_ADMIN_SID", "fka.", "/", "admin:", List.of("/admin", "/admin/**"), false);
+            "admin", "FLOWKIT_ADMIN_SID", "fka.", "/", "admin:",
+            List.of("/admin", "/admin/**", "/oauth2/**", "/login", "/login/**", "/logout"), false);
 
     public boolean isEnabled() {
         return enabled;

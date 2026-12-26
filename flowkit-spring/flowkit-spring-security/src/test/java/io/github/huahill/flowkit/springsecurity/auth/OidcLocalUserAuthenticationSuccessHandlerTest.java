@@ -137,6 +137,23 @@ class OidcLocalUserAuthenticationSuccessHandlerTest {
                 .doesNotContain("access_token", "department");
     }
 
+    @Test
+    void resolvesLoginPathFromVaadinUrlMappingAndPreservesAccessDeniedQuery() throws Exception {
+        assertThat(OidcAccessDeniedFailureHandler.resolveLoginPath(null)).isEqualTo("/login");
+        assertThat(OidcAccessDeniedFailureHandler.resolveLoginPath("/*")).isEqualTo("/login");
+        assertThat(OidcAccessDeniedFailureHandler.resolveLoginPath("/")).isEqualTo("/login");
+        assertThat(OidcAccessDeniedFailureHandler.resolveLoginPath("/admin/*")).isEqualTo("/admin/login");
+        assertThat(OidcAccessDeniedFailureHandler.resolveLoginPath("/admin/")).isEqualTo("/admin/login");
+        assertThat(OidcAccessDeniedFailureHandler.resolveLoginPath("ops/*")).isEqualTo("/ops/login");
+
+        var request = new MockHttpServletRequest("GET", "/login/oauth2/code/identity");
+        var response = new MockHttpServletResponse();
+        new OidcAccessDeniedFailureHandler(OidcAccessDeniedFailureHandler.resolveLoginPath("/admin/*"))
+                .deny(request, response);
+
+        assertThat(response.getRedirectedUrl()).isEqualTo("/admin/login?error=access-denied");
+    }
+
     private OAuth2AuthenticationToken oidcAuthentication() {
         var now = Instant.parse("2026-08-10T00:00:00Z");
         var user = new DefaultOidcUser(List.of(), new OidcIdToken("opaque-id-token", now, now.plusSeconds(300), Map.of(
