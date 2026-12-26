@@ -60,14 +60,22 @@ class DependencyUpdateVisibilityTest {
     }
 
     @Test
-    void vaadinBomAndFlowPluginShareOneDependabotGroup() throws Exception {
-        String dependabot = Files.readString(rootPom().getParent().resolve(".github/dependabot.yml"));
-        int group = dependabot.indexOf("vaadin-flow:");
-        assertThat(group).isNotNegative();
-        int nextEcosystem = dependabot.indexOf("package-ecosystem:", group);
-        String block = nextEcosystem < 0 ? dependabot.substring(group) : dependabot.substring(group, nextEcosystem);
-
-        assertThat(block).contains("com.vaadin:vaadin-bom", "com.vaadin:flow-maven-plugin");
+    void vaadinUpdatesAreOwnedByTheBomResolver() throws Exception {
+        Path root = rootPom().getParent();
+        String maven = Files.readString(root.resolve(".github/dependabot.yml"))
+                .split("package-ecosystem: github-actions")[0];
+        assertThat(maven).contains("ignore:");
+        assertThat(maven.substring(maven.indexOf("ignore:")))
+                .contains("dependency-name: \"com.vaadin:vaadin-bom\"",
+                        "dependency-name: \"com.vaadin:flow-maven-plugin\"");
+        assertThat(Files.readString(root.resolve(".github/workflows/update-vaadin.yml")))
+                .contains("python3 scripts/update-vaadin.py");
+        Element flow = document(root.resolve("flowkit-flow/pom.xml")).getDocumentElement();
+        Element tools = directChildren(flow, "dependencies").stream()
+                .flatMap(dependencies -> directChildren(dependencies, "dependency").stream())
+                .filter(dependency -> "flow-build-tools".equals(directText(dependency, "artifactId")))
+                .findFirst().orElseThrow();
+        assertThat(directChildren(tools, "version")).isEmpty();
     }
 
     private static List<String> versionProperties(Path pom) throws Exception {

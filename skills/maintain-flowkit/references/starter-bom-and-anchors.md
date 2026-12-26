@@ -16,7 +16,9 @@ Do not add main Java, auto-configuration, the reference app, an example module, 
 
 Its managed dependency list must match `dependencyManagement` in the root `pom.xml`. `ConsumerBomContractTest` rejects drift, rejects managing `flowkit-bom` or `flowkit-reference-app`, and rejects exporting internal lines such as `spring-boot-dependencies`, the Testcontainers BOM, and Flyway. Do not add an internal-only line to the parent section merely because the BOM imports the parent.
 
-Adoption guides import `flowkit-bom`. They do not tell a consumer to import `vaadin-bom` or pin `${vaadin.version}`. The `flow-maven-plugin` version is the root POM's `flow-maven-plugin.version` property. It must equal the `com.vaadin:flow-server` version managed by `vaadin-bom`, not `vaadin.version`. Deployment guides tell consumers to resolve that Flow version; they do not copy the current patch number. `ConsumerBomContractTest` checks both. Dependabot groups `com.vaadin:vaadin-bom` and `com.vaadin:flow-maven-plugin` so those updates arrive in one pull request.
+Adoption guides import `flowkit-bom`. They do not tell a consumer to import `vaadin-bom` or pin `${vaadin.version}`. The `flow-maven-plugin` version is the root POM's `flow-maven-plugin.version` property. It must equal the `com.vaadin:flow-server` version managed by `vaadin-bom`, not `vaadin.version`. Deployment guides tell consumers to resolve that Flow version; they do not copy the current patch number. `ConsumerBomContractTest` checks both.
+
+`.github/workflows/update-vaadin.yml` owns both updates. Dependabot ignores both coordinates. The updater reads the managed Flow server from the candidate BOM's effective POM, checks plugin availability, and proposes one PR per stable Vaadin release on the current major line. Leave the shaded `flow-build-tools` test dependency under BOM management.
 
 ## Production Frontend
 

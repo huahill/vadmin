@@ -7,12 +7,24 @@ FlowKit publication coordinate: `io.github.huahill:flowkit-admin-spring-boot-sta
 提交必须在 Java 25 和项目 Maven Wrapper（Maven 4.0.0-rc-7）上构建。项目使用
 Spring Boot 4.x、Vaadin Flow 25.x 和 PostgreSQL 18。构建版本以根 POM 为准，
 消费端覆盖范围见[兼容性矩阵](../zh-CN/user/getting-started.md#spring-boot-兼容性)。
-`flow-maven-plugin` 使用平台 BOM 管理的 Flow 版本，不是
-`vaadin.version` 这个平台号。Dependabot 必须把 `com.vaadin:vaadin-bom` 和
-`com.vaadin:flow-maven-plugin` 放在同一个更新组里一起升级。Maven 4 仍为 RC 版本；其 GA 升级同样需要独立变更。
+Maven 4 仍为 RC 版本，其 GA 升级同样需要独立变更。
 
 Java、Maven、Spring Boot 或 Vaadin 的主版本升级必须通过独立 PR 完成，说明兼容性
 影响，并通过全部 CI 验证。依赖的小版本或补丁升级也应先在完整测试矩阵中验证。
+
+## Vaadin 升级
+
+Dependabot 忽略 `com.vaadin:vaadin-bom` 和 `com.vaadin:flow-maven-plugin`。
+`Update Vaadin` 每天检查 Maven Central，也可以在 main 上手动触发。
+它只选择当前主版本内更新的稳定 BOM，从 Maven 生效 POM 中读取受管的
+`com.vaadin:flow-server` 版本，确认对应插件已发布后，在同一个 PR 中更新
+`vaadin.version` 和 `flow-maven-plugin.version`。`flow-build-tools` 直接由 BOM 管理。
+仅发布插件时不创建 PR。插件尚未发布时，任务失败并在下次运行时重试。
+
+在仓库根目录运行 `python3 scripts/update-vaadin.py` 可在本地更新根 POM。
+运行 `python3 -B scripts/test-update-vaadin.py` 可离线验证升级策略（Python 3.11+）。
+仓库须允许 GitHub Actions 创建 PR。工作流会补触发缺失的 Verify 检查，
+不会批准或合并 PR。关闭某版本的升级 PR 后，定时任务不会为该版本重复开单。
 
 ## 本地验证
 

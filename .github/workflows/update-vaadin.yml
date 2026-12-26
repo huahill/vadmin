@@ -1,0 +1,67 @@
+name: Update Vaadin
+
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+concurrency: update-vaadin
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: Resolve the Flow plugin from the candidate BOM
+        id: resolve
+        run: python3 scripts/update-vaadin.py
+
+      - name: Open one PR per BOM release and run Verify
+        if: steps.resolve.outputs.vaadin != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VAADIN: ${{ steps.resolve.outputs.vaadin }}
+          FLOW: ${{ steps.resolve.outputs.flow }}
+        run: |
+          set -euo pipefail
+          branch="automation/vaadin-$VAADIN"
+          title="build(deps): update Vaadin to $VAADIN and Flow to $FLOW"
+          state=$(gh pr list --base main --head "$branch" --state all --json state --jq '.[0].state // empty')
+          if [[ -z "$state" ]]; then
+            gh auth setup-git
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add pom.xml
+            git commit -m "$title"
+            # A previous run may have pushed before PR creation failed.
+            if git ls-remote --exit-code origin "refs/heads/$branch"; then
+              git fetch origin "refs/heads/$branch"
+              git diff --exit-code FETCH_HEAD HEAD
+            else
+              git push origin "HEAD:refs/heads/$branch"
+            fi
+            gh pr create --base main --head "$branch" --title "$title" \
+              --body "Vaadin BOM $VAADIN manages flow-server $FLOW. Align the Flow Maven plugin with that server."
+          elif [[ "$state" != OPEN ]]; then
+            exit 0
+          fi
+
+          # GITHUB_TOKEN events may not start pull_request CI. Retry missed dispatches only.
+          sha=$(gh pr view "$branch" --json headRefOid --jq .headRefOid)
+          runs=$(gh run list --workflow verify.yml --commit "$sha" --limit 1 --json databaseId --jq length)
+          if [[ "$runs" == 0 ]]; then
+            gh workflow run verify.yml --ref "$branch"
+          fi
