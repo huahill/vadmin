@@ -26,7 +26,7 @@ import io.github.huahill.flowkit.flow.patterns.OperationFeedback;
 import io.github.huahill.flowkit.flow.patterns.PageHeader;
 import io.github.huahill.flowkit.flow.patterns.PageToolbar;
 import io.github.huahill.flowkit.iam.access.ExternalGrantStore;
-import io.github.huahill.flowkit.runtime.FlowBeanResolver;
+import io.github.huahill.flowkit.flow.bean.FlowBeanResolver;
 import jakarta.annotation.security.PermitAll;
 import java.util.List;
 import java.util.Set;

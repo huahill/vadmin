@@ -1,4 +1,4 @@
-package io.github.huahill.flowkit.runtime.web;
+package io.github.huahill.flowkit.flow.web;
 
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.server.SynchronizedRequestHandler;

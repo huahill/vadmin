@@ -8,7 +8,7 @@ Read this before adding or moving a class, module, adapter, or document. If it d
 | --- | --- |
 | Identity, authorization, audit, error, file, or navigation contract | `flowkit-core/flowkit-contracts`, under `io.github.huahill.flowkit.contracts` |
 | Framework-free RBAC use cases and ports | `flowkit-core/flowkit-iam`, under `io.github.huahill.flowkit.iam` |
-| Spring-free Flow patterns, route guards, module metadata, consumer anchor type, and runtime-neutral web/bean primitives (`PublicPathPrefixFilter`, `ActiveUidlHeartbeatRequestHandler`, `FlowBeanResolver`, `FlowBeanLookup`) | `flowkit-core/flowkit-flow`, under `io.github.huahill.flowkit.flow` and `io.github.huahill.flowkit.runtime` |
+| Spring-free Flow patterns, route guards, module metadata, consumer anchor type, and runtime-neutral web/bean primitives (`PublicPathPrefixFilter`, `ActiveUidlHeartbeatRequestHandler`, `FlowBeanResolver`, `FlowBeanLookup`) | `flowkit-core/flowkit-flow`, under `io.github.huahill.flowkit.flow` (`error`, `navigation`, `patterns`, `bean`, `web`) |
 | Repeated administration page workflow | `flowkit-core/flowkit-flow` package `io.github.huahill.flowkit.flow.patterns` |
 | Runtime-neutral fenced Redis session failover core (Lua leases, auto/cross-version envelope, `SessionScopeMatcher`, `RedisSessionStoreClient` SPI) | `flowkit-integrations/flowkit-failover-redis`, under `io.github.huahill.flowkit.failover.redis` |
 | Local authentication or the optional OIDC adapter | `flowkit-runtime/flowkit-spring/flowkit-spring-security` |

@@ -1,4 +1,4 @@
-package io.github.huahill.flowkit.runtime;
+package io.github.huahill.flowkit.flow.bean;
 
 import java.util.Optional;
 

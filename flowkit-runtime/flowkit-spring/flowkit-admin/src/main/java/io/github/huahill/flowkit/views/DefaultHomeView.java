@@ -16,7 +16,7 @@ import io.github.huahill.flowkit.flow.navigation.AdminModuleRegistry;
 import io.github.huahill.flowkit.flow.navigation.AdminPage;
 import io.github.huahill.flowkit.flow.patterns.AdminPageFrame;
 import io.github.huahill.flowkit.flow.patterns.PageHeader;
-import io.github.huahill.flowkit.runtime.FlowBeanResolver;
+import io.github.huahill.flowkit.flow.bean.FlowBeanResolver;
 import jakarta.annotation.security.PermitAll;
 
 @Route(value = "", layout = DefaultMainLayout.class)

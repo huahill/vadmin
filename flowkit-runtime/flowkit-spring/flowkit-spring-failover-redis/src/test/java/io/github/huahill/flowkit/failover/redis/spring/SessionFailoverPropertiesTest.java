@@ -14,7 +14,7 @@ import io.github.huahill.flowkit.failover.redis.SessionFailoverConfig.Mode;
 import io.github.huahill.flowkit.failover.redis.SessionScope;
 import io.github.huahill.flowkit.failover.redis.SessionScopeMatcher;
 import io.github.huahill.flowkit.runtime.spring.PublicPathPrefixAutoConfiguration;
-import io.github.huahill.flowkit.runtime.web.PublicPathPrefixFilter;
+import io.github.huahill.flowkit.flow.web.PublicPathPrefixFilter;
 import java.time.Duration;
 import java.util.List;
 import java.util.Properties;

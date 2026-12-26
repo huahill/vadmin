@@ -15,7 +15,7 @@ import io.github.huahill.flowkit.flow.patterns.DataWorkspace;
 import io.github.huahill.flowkit.flow.patterns.PageHeader;
 import io.github.huahill.flowkit.flow.patterns.PagedGrid;
 import io.github.huahill.flowkit.localiam.ConditionalOnSystemAdministration;
-import io.github.huahill.flowkit.runtime.FlowBeanResolver;
+import io.github.huahill.flowkit.flow.bean.FlowBeanResolver;
 import jakarta.annotation.security.PermitAll;
 
 @PermitAll

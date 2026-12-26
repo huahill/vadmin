@@ -40,7 +40,7 @@ class FailoverRedisStarterDependencyTest {
     @Test
     void failoverClasspathExcludesAdminSecurityAndJpaClasses() {
         assertPresent("io.github.huahill.flowkit.failover.redis.FlowSessionFailoverFilter");
-        assertPresent("io.github.huahill.flowkit.runtime.web.PublicPathPrefixFilter");
+        assertPresent("io.github.huahill.flowkit.flow.web.PublicPathPrefixFilter");
         assertPresent("org.springframework.data.redis.connection.RedisConnectionFactory");
 
         assertAbsent("io.github.huahill.flowkit.views.DefaultMainLayout");

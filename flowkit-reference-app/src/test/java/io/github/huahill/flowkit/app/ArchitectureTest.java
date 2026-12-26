@@ -11,12 +11,7 @@ import com.tngtech.archunit.lang.ArchRule;
 class ArchitectureTest {
     @ArchTest
     static final ArchRule core_does_not_depend_on_spring = noClasses()
-            .that().resideInAnyPackage(
-                    "..contracts..",
-                    "..iam..",
-                    "..flow..",
-                    "io.github.huahill.flowkit.runtime",
-                    "io.github.huahill.flowkit.runtime.web")
+            .that().resideInAnyPackage("..contracts..", "..iam..", "..flow..")
             .should().dependOnClassesThat().resideInAnyPackage(
                     "org.springframework..", "jakarta.persistence..", "org.flywaydb..", "..springjpa..");
 

@@ -32,7 +32,7 @@ import io.github.huahill.flowkit.flow.patterns.PageHeader;
 import io.github.huahill.flowkit.flow.patterns.PageToolbar;
 import io.github.huahill.flowkit.flow.patterns.PagedGrid;
 import io.github.huahill.flowkit.localiam.ConditionalOnSystemAdministration;
-import io.github.huahill.flowkit.runtime.FlowBeanResolver;
+import io.github.huahill.flowkit.flow.bean.FlowBeanResolver;
 import jakarta.annotation.security.PermitAll;
 import java.util.Map;
 import java.util.Set;

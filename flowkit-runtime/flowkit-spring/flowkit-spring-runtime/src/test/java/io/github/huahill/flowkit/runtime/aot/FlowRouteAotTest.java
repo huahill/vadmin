@@ -7,7 +7,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.spring.SpringInstantiator;
 import io.github.huahill.flowkit.runtime.spring.FlowRuntimeAutoConfiguration;
-import io.github.huahill.flowkit.runtime.FlowBeanResolver;
+import io.github.huahill.flowkit.flow.bean.FlowBeanResolver;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.ObjectInputStream;

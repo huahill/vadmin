@@ -17,7 +17,7 @@ import com.vaadin.flow.server.VaadinServletRequest;
 import com.vaadin.flow.server.VaadinServletResponse;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import io.github.huahill.flowkit.brand.AdminBrandProperties;
-import io.github.huahill.flowkit.runtime.FlowBeanResolver;
+import io.github.huahill.flowkit.flow.bean.FlowBeanResolver;
 import io.github.huahill.flowkit.springsecurity.LocalLoginAvailability;
 import io.github.huahill.flowkit.springsecurity.OidcLoginAvailability;
 import io.github.huahill.flowkit.springsecurity.auth.LocalLoginAuthenticator;

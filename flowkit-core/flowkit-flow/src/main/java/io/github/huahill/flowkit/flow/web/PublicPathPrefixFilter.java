@@ -1,4 +1,4 @@
-package io.github.huahill.flowkit.runtime.web;
+package io.github.huahill.flowkit.flow.web;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

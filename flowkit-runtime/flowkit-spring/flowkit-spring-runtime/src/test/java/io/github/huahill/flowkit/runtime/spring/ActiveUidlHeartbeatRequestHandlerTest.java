@@ -14,7 +14,7 @@ import com.vaadin.flow.server.VaadinService;
 import com.vaadin.flow.server.VaadinServiceInitListener;
 import com.vaadin.flow.server.VaadinSession;
 import com.vaadin.flow.shared.ApplicationConstants;
-import io.github.huahill.flowkit.runtime.web.ActiveUidlHeartbeatRequestHandler;
+import io.github.huahill.flowkit.flow.web.ActiveUidlHeartbeatRequestHandler;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;

@@ -1,6 +1,6 @@
 package io.github.huahill.flowkit.failover.redis;
 
-import io.github.huahill.flowkit.runtime.web.PublicPathPrefixFilter;
+import io.github.huahill.flowkit.flow.web.PublicPathPrefixFilter;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import java.net.URI;

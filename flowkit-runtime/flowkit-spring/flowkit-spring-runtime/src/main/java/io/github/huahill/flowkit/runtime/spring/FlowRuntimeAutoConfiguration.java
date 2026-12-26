@@ -2,7 +2,7 @@ package io.github.huahill.flowkit.runtime.spring;
 
 import com.vaadin.flow.server.VaadinServiceInitListener;
 import io.github.huahill.flowkit.runtime.aot.FlowRouteAotProcessor;
-import io.github.huahill.flowkit.runtime.web.ActiveUidlHeartbeatRequestHandler;
+import io.github.huahill.flowkit.flow.web.ActiveUidlHeartbeatRequestHandler;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;

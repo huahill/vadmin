@@ -3,7 +3,7 @@ package io.github.huahill.flowkit.views;
 import io.github.huahill.flowkit.contracts.auth.AuthorizationService;
 import io.github.huahill.flowkit.contracts.auth.CurrentUserProvider;
 import io.github.huahill.flowkit.flow.navigation.PermissionProtectedView;
-import io.github.huahill.flowkit.runtime.FlowBeanResolver;
+import io.github.huahill.flowkit.flow.bean.FlowBeanResolver;
 
 /**
  * Shared base class for built-in FlowKit administration views that re-resolves {@code transient}

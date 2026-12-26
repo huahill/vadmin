@@ -37,7 +37,7 @@ import io.github.huahill.flowkit.flow.navigation.AdminIconCatalog;
 import io.github.huahill.flowkit.flow.navigation.AdminIconName;
 import io.github.huahill.flowkit.flow.navigation.AdminModuleRegistry;
 import io.github.huahill.flowkit.flow.navigation.AdminPage;
-import io.github.huahill.flowkit.runtime.FlowBeanResolver;
+import io.github.huahill.flowkit.flow.bean.FlowBeanResolver;
 import io.github.huahill.flowkit.shell.AdminShellProperties;
 import io.github.huahill.flowkit.springflow.i18n.AdminLocalePreference;
 import jakarta.annotation.security.PermitAll;

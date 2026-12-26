@@ -29,7 +29,7 @@ import io.github.huahill.flowkit.flow.patterns.PagedGrid;
 import io.github.huahill.flowkit.localiam.ConditionalOnSystemAdministration;
 import io.github.huahill.flowkit.iam.access.GrantPermissionCommand;
 import io.github.huahill.flowkit.iam.access.GrantPermissionUseCase;
-import io.github.huahill.flowkit.runtime.FlowBeanResolver;
+import io.github.huahill.flowkit.flow.bean.FlowBeanResolver;
 import jakarta.annotation.security.PermitAll;
 import java.util.Comparator;
 

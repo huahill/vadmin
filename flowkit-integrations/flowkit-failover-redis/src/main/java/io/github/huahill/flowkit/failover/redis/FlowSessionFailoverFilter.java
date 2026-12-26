@@ -6,7 +6,7 @@ import io.github.huahill.flowkit.failover.redis.FencedRedisSessionRepository.Loa
 import io.github.huahill.flowkit.failover.redis.FencedRedisSessionRepository.SessionLeaseTimeoutException;
 import io.github.huahill.flowkit.failover.redis.FencedRedisSessionRepository.SessionStoreUnavailableException;
 import io.github.huahill.flowkit.failover.redis.SessionEnvelope.SessionSnapshot;
-import io.github.huahill.flowkit.runtime.web.PublicPathPrefixFilter;
+import io.github.huahill.flowkit.flow.web.PublicPathPrefixFilter;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletContext;
 import jakarta.servlet.ServletException;

@@ -1,6 +1,6 @@
 package io.github.huahill.flowkit.runtime.spring;
 
-import io.github.huahill.flowkit.runtime.web.PublicPathPrefixFilter;
+import io.github.huahill.flowkit.flow.web.PublicPathPrefixFilter;
 import jakarta.servlet.DispatcherType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

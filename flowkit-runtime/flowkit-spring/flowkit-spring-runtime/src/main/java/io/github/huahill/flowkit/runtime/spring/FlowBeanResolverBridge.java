@@ -1,8 +1,8 @@
 package io.github.huahill.flowkit.runtime.spring;
 
 import com.vaadin.flow.server.VaadinServletRequest;
-import io.github.huahill.flowkit.runtime.FlowBeanLookup;
-import io.github.huahill.flowkit.runtime.FlowBeanResolver;
+import io.github.huahill.flowkit.flow.bean.FlowBeanLookup;
+import io.github.huahill.flowkit.flow.bean.FlowBeanResolver;
 import java.util.Objects;
 import java.util.Optional;
 import org.springframework.beans.factory.DisposableBean;

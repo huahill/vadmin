@@ -46,7 +46,7 @@ class StarterDependencyTest {
 
     @Test
     void adminStarterClasspathExcludesRedisAndFailoverClasses() {
-        assertPresent("io.github.huahill.flowkit.runtime.web.PublicPathPrefixFilter");
+        assertPresent("io.github.huahill.flowkit.flow.web.PublicPathPrefixFilter");
         assertPresent("io.github.huahill.flowkit.views.DefaultMainLayout");
 
         assertAbsent("io.github.huahill.flowkit.failover.redis.FlowSessionFailoverFilter");
