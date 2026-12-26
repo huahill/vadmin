@@ -15,6 +15,11 @@ navigation, the default shell and theme, the Users, Roles, Permissions, and Audi
 administration module, `zh-CN` and `en-US` locales, and light/dark color schemes.
 You do not need to build a layout, theme, or system pages — FlowKit provides them.
 
+> **AI-assisted adoption**: If you work with an AI coding agent, you can install
+> [`domain-architecture-skills`](https://github.com/huahill/domain-architecture-skills)
+> and use its `using-flowkit` skill to guide starter selection, `AdminModule`
+> declarations, AOT wiring, and multi-replica failover setup.
+
 ## Prerequisites
 
 - A Spring Boot application built with Java 25.
