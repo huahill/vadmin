@@ -2,7 +2,7 @@
 
 FlowKit publication coordinate: `io.github.huahill:flowkit-admin-spring-boot-starter`.
 
-English | [简体中文](../../zh-CN/dev/theme-tokens.md)
+English | [简体中文](../zh-CN/theme-tokens.md)
 
 `flowkit-admin` owns the default Vaadin Flow shell. Its
 `DefaultApplicationShell` loads Aura with `@StyleSheet(Aura.STYLESHEET)`.

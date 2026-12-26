@@ -6,7 +6,7 @@ FlowKit publication coordinate: `io.github.huahill:flowkit-admin-spring-boot-sta
 
 提交必须在 Java 25 和项目 Maven Wrapper（Maven 4.0.0-rc-7）上构建。项目使用
 Spring Boot 4.x、Vaadin Flow 25.x 和 PostgreSQL 18。构建版本以根 POM 为准，
-消费端覆盖范围见[兼容性矩阵](../zh-CN/user/getting-started.md#spring-boot-兼容性)。
+消费端覆盖范围见[兼容性矩阵](zh-CN/getting-started.md#spring-boot-兼容性)。
 Maven 4 仍为 RC 版本，其 GA 升级同样需要独立变更。
 
 Java、Maven、Spring Boot 或 Vaadin 的主版本升级必须通过独立 PR 完成，说明兼容性
@@ -52,7 +52,7 @@ for boot in 4.0.7 4.1.2 4.2.0; do
 done
 ```
 
-调整版本时同步更新 [Verify](../../.github/workflows/verify.yml) 的 `boot-consumer` 矩阵、
+调整版本时同步更新 [Verify](../.github/workflows/verify.yml) 的 `boot-consumer` 矩阵、
 上述示例及中英文快速开始。不要给 FlowKit 的构建传入消费端 Boot 版本，否则会掩盖二进制兼容问题。
 
 ## 代码和文档约定

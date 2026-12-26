@@ -1,13 +1,19 @@
 # Getting Started
 
-English | [简体中文](../../zh-CN/user/getting-started.md)
+English | [简体中文](../zh-CN/getting-started.md)
 
-Add one dependency to an existing Spring Boot application and start it. You
-get sign-in with a bootstrap administrator, permission-filtered navigation,
-the default shell and theme, the Users, Roles, Permissions, and Audit
+FlowKit ships modular starters behind one BOM (`flowkit-bom`). Follow this
+guide for an **administration console** (`flowkit-admin-spring-boot-starter`),
+or jump straight to [Shared Flow Runtime](runtime.md) for a **standalone
+business frontend** (`flowkit-runtime-spring-boot-starter`) and
+[Session Failover](session-failover.md) for **multi-replica Redis failover**
+(`flowkit-failover-redis-spring-boot-starter`).
+
+Add `flowkit-admin-spring-boot-starter` to an existing Spring Boot application
+and start it. You get sign-in with a bootstrap administrator, permission-filtered
+navigation, the default shell and theme, the Users, Roles, Permissions, and Audit
 administration module, `zh-CN` and `en-US` locales, and light/dark color schemes.
-You do not need to build a layout, theme,
-or system pages — FlowKit provides them.
+You do not need to build a layout, theme, or system pages — FlowKit provides them.
 
 ## Prerequisites
 
@@ -30,7 +36,7 @@ Keep your application's Spring Boot parent or dependency management. It selects 
 Framework and Spring Security. `flowkit-bom` aligns FlowKit and Vaadin. Avoid overriding
 individual Spring libraries to match the versions used to build FlowKit.
 
-The [Verify workflow](../../../.github/workflows/verify.yml) builds FlowKit once and
+The [Verify workflow](../../.github/workflows/verify.yml) builds FlowKit once and
 tests the same JARs in standalone Java 25 applications with these Boot BOMs.
 
 | Spring Boot | Spring Framework | Spring Security |

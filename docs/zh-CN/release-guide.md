@@ -2,7 +2,7 @@
 
 FlowKit 的发布坐标为 `io.github.huahill:flowkit-admin-spring-boot-starter`。
 
-简体中文 | [English](../../en/dev/release-guide.md)
+简体中文 | [English](../en/release-guide.md)
 
 ## 范围
 
@@ -11,9 +11,9 @@ FlowKit 的发布坐标为 `io.github.huahill:flowkit-admin-spring-boot-starter`
 
 ## Spring Boot 消费端验证
 
-发布前，确认发布提交的每个 [Spring Boot 消费端任务](../../../.github/workflows/verify.yml)
+发布前，确认发布提交的每个 [Spring Boot 消费端任务](../../.github/workflows/verify.yml)
 和普通、生产两种 Maven 验证均已通过，保存验证结果。同步更新
-[消费端矩阵](../user/getting-started.md#spring-boot-兼容性)与 CI。下表仅记录历史版本。
+[消费端矩阵](getting-started.md#spring-boot-兼容性)与 CI。下表仅记录历史版本。
 
 ## 历史兼容性基线
 

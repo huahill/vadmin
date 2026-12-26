@@ -1,0 +1,36 @@
+<mxfile host="Electron" agent="Codex">
+  <diagram id="flowkit-module-flow" name="AdminModule startup assembly flow">
+    <mxGraphModel dx="1280" dy="380" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1280" pageHeight="340" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;fontColor=#1F2937;" value="How a business AdminModule is declared, validated, and assembled" vertex="1">
+          <mxGeometry height="34" width="900" x="40" y="18" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontColor=#4B5563;" value="Configuration mistakes fail fast at startup before any user opens a broken page." vertex="1">
+          <mxGeometry height="24" width="800" x="40" y="52" as="geometry" />
+        </mxCell>
+
+        <mxCell id="step1" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=2;fontColor=#172554;fontSize=13;align=center;verticalAlign=middle;spacing=10;" value="&lt;b&gt;1. Declare Module Metadata&lt;/b&gt;&lt;br&gt;&lt;br&gt;AdminModule bean&lt;br&gt;prototype Flow view (no @Route)&lt;br&gt;permission codes &amp;amp; i18n bundles&lt;br&gt;@Uses AdminModuleViewAnchor" vertex="1">
+          <mxGeometry height="175" width="340" x="40" y="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="step2" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=2;fontColor=#78350F;fontSize=13;align=center;verticalAlign=middle;spacing=10;" value="&lt;b&gt;2. Validate at Startup&lt;/b&gt;&lt;br&gt;&lt;br&gt;reject duplicate module/page IDs,&lt;br&gt;routes, permissions &amp;amp; bundles&lt;br&gt;verify nav group references&lt;br&gt;verify required default translations" vertex="1">
+          <mxGeometry height="175" width="340" x="470" y="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="step3" parent="1" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#DCFCE7;strokeColor=#16A34A;strokeWidth=2;fontColor=#14532D;fontSize=13;align=center;verticalAlign=middle;spacing=10;" value="&lt;b&gt;3. Assemble Runtime&lt;/b&gt;&lt;br&gt;&lt;br&gt;unified PermissionCatalog&lt;br&gt;dynamic Flow route registration&lt;br&gt;permission-filtered SideNav&lt;br&gt;composite I18NProvider" vertex="1">
+          <mxGeometry height="175" width="340" x="900" y="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e12" edge="1" parent="1" source="step1" target="step2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#2563EB;fontColor=#1E40AF;fontSize=11;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" value="startup scan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e23" edge="1" parent="1" source="step2" target="step3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeWidth=2;strokeColor=#16A34A;fontColor=#166534;fontSize=11;labelBackgroundColor=#FFFFFF;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" value="validated">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

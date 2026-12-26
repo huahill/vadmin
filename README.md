@@ -2,67 +2,113 @@
 
 English | [简体中文](README.zh-CN.md)
 
-**Build your admin application in Java.**
+**Production-ready Spring Boot + Vaadin Flow suite: shared runtime, optional Redis fenced failover, and a batteries-included admin starter.**
 
-FlowKit is a batteries-included administration framework for Spring Boot and
-[Vaadin Flow](https://vaadin.com/docs/latest/flow). It brings authentication,
-role-based access control, user management, audit logs, and a responsive
-application shell to your Java application.
-
-Start with a working admin interface, then add your business features using
-Java views and Spring services. FlowKit provides the shared navigation and
-page patterns, so your team can focus on the workflows that matter to your
-business.
+FlowKit provides modular Spring Boot starters for building both **business frontends**
+and **administration consoles** in Java with [Vaadin Flow](https://vaadin.com/docs/latest/flow).
+Every capability is layered so standalone frontends, single-replica admin consoles,
+and coexisting multi-replica deployments import only the modules they need.
 
 ## Why FlowKit?
 
-Internal tools often need the same foundation: authentication, navigation,
-access control, user administration, audit trails, and consistent ways to
-browse and edit data. Rebuilding these for every application takes time away
-from the business workflows your team needs to deliver.
+Shipping Vaadin Flow applications in production—whether an internal administration
+console or a user-facing business UI embedded in an existing portal—consistently
+hits the same infrastructure gaps:
 
-FlowKit provides that foundation as Maven dependencies. Your application owns
-its domain logic and business views; FlowKit supplies the shared administration
-experience. Business pages use Vaadin Flow's server-side Java programming
-model and can call your Spring services directly. Vaadin's tooling builds the
-frontend resources for production.
+- **Shared production runtime**: reverse-proxy public path prefix rewriting (for
+  example `/rdc-ci/admin/*` forwarded as `/admin/*`), Spring Boot AOT support for
+  standalone `@Route` views with constructor injection, and `transient` Spring
+  bean re-resolution after failover.
+- **Multi-replica high availability**: sticky-session-free Kubernetes deployments
+  need Lua-fenced Redis session takeover, slow-request lease renewal, cross-version
+  safe degradation, static-asset lock bypass, and cookie/namespace isolation.
+- **Batteries-included administration**: internal consoles need authentication,
+  RBAC, Users/Roles/Permissions/Audit pages, responsive Aura navigation, and
+  reusable data workspace patterns without rebuilding them in every service.
+
+FlowKit packages these three layers behind one BOM (`flowkit-bom`) and cleanly
+separated starters.
+
+## Starters and Dependency Combinations
+
+Import `flowkit-bom` and pick only the starters your application needs:
+
+| Application shape | Dependencies (aligned via `flowkit-bom`) | Dependency boundary |
+| --- | --- | --- |
+| **Standalone Flow frontend (single replica)** | `flowkit-runtime-spring-boot-starter` | **Zero** Admin shell, Spring Security, JPA/Flyway, or Redis |
+| **Standalone Flow frontend (multi-replica)** | `flowkit-runtime-spring-boot-starter` + `flowkit-failover-redis-spring-boot-starter` | **Zero** Admin shell, Spring Security, JPA/Flyway, or IAM tables |
+| **Admin console (single replica)** | `flowkit-admin-spring-boot-starter` | Includes lightweight runtime (gateway prefix & AOT), **zero Redis** |
+| **Coexisting Admin + Frontend (multi-replica)** | `flowkit-admin-spring-boot-starter` + `flowkit-failover-redis-spring-boot-starter` | Serializable built-in system views + scope-isolated Redis failover cookies |
 
 ## What You Get
 
-| Capability | Included |
+| Layer | Capabilities |
 | --- | --- |
-| Authentication and access control | Local login, role-based permissions, permission-filtered navigation, and protected page routes. |
-| System administration | Built-in Users, Roles, Permissions, and Audit pages. |
-| Application shell | Responsive navigation, a user menu, and a configurable product name. |
-| Common page patterns | Page headers, toolbars, data workspaces, detail dialogs, and loading, empty, and failure states. |
-| Business modules | Register Java views, navigation, permissions, and translations together through `AdminModule`. |
-| Language and appearance | English and Simplified Chinese, the Vaadin Aura theme, and system, light, and dark color schemes. |
-| Operational diagnostics | Request correlation IDs and RFC 9457 Problem Details for HTTP errors. |
+| **Shared Flow Runtime** | Reverse-proxy public path prefix rewriting (`flowkit.web.public-path-prefix.*`), `@FlowRoutePrototype` + AOT reflection hints for standalone `@Route` views, and `FlowBeanResolver` for deserialization. |
+| **Opt-in Redis Failover** | Lua-fenced `FencedRedisSessionRepository`, background lease renewal, cross-version envelope degradation, static asset lock bypass, and pluggable `SessionScopeMatcher` (`all` / `frontend-only` / `admin-only` / `coexist`) with dedicated cookies isolated from `JSESSIONID`. |
+| **Admin Console Suite** | Local login and optional OIDC/external identity, RBAC, serializable Users/Roles/Permissions/Audit/External Grants pages, responsive Vaadin Aura shell (system/light/dark), `AdminModule` assembly, and shared `DataWorkspace` patterns. |
+| **Operational Diagnostics** | Request correlation IDs and RFC 9457 Problem Details (`urn:flowkit:error:*`) for HTTP errors. |
 
-Use FlowKit for internal tools, operations consoles, and business administration
-applications where your team already works with Java and Spring Boot.
+## Architecture
 
-## Your Application and FlowKit
+FlowKit separates the shared Flow runtime, optional fenced Redis failover,
+administration product, and framework-free core contracts. Both business
+frontends and administration consoles share the same runtime and failover layers.
 
-| Your application contributes | FlowKit provides |
+![FlowKit layered module architecture](docs/diagrams/flowkit-architecture.svg)
+
+| Area | Modules and responsibilities |
 | --- | --- |
-| Domain logic, Spring services, and business commands | Shared identity, authorization, and audit contracts. |
-| Java business views built with the shared Flow patterns | The application shell, navigation, and system administration pages. |
-| Module metadata: pages, permissions, and translations | Startup validation, route registration, permission-filtered navigation, and combined translations. |
-| Deployment configuration and authentication integration | Spring Boot adapters, a starter, and a BOM for dependency alignment. |
+| Consumer BOM | `flowkit-bom` aligns published FlowKit modules and the Vaadin line (never manages Spring Boot). |
+| Shared runtime | `flowkit-spring-runtime` + `flowkit-runtime-spring-boot-starter`: reverse-proxy public path prefix rewriting, Spring Boot AOT standalone `@Route` prototype bean support, and deserialization bean resolution. Zero Admin, Security, JPA, or Redis dependencies. |
+| Opt-in HA failover | `flowkit-spring-failover-redis` + `flowkit-failover-redis-spring-boot-starter`: Lua-fenced Redis session takeover, slow-request lease renewal, cross-version envelope degradation, static asset lock bypass, and `SessionScopeMatcher` with cookie/namespace isolation. Zero Admin, Security, or JPA dependencies. |
+| Administration starter | `flowkit-admin-spring-boot-starter` aggregates `flowkit-runtime-spring-boot-starter`, `flowkit-admin`, security, JPA, Boot, and Flow adapters (zero Redis, zero JDBC). |
+| Administration product | `flowkit-admin` owns the default shell, global utilities, and serializable system administration pages (Users, Roles, Permissions, Audit, External Grants). |
+| Spring Boot integration | `flowkit-spring-flow` assembles modules; `flowkit-spring-security` integrates authentication; `flowkit-spring-boot` handles request correlation and HTTP errors. |
+| Persistence | `flowkit-spring-jpa` provides default IAM and audit storage; `flowkit-spring-jdbc` is an opt-in IAM adapter for host-managed schemas. |
+| Reusable core | `flowkit-contracts` defines contracts; `flowkit-platform` implements RBAC use cases and ports; `flowkit-flow` provides Vaadin Flow patterns, navigation metadata, and view guards. |
 
-Normal adoption starts with the default product shell. Configure its display
-name and contribute business modules as your application grows.
+The contracts, platform, and Flow modules do not depend on Spring or Jakarta
+Persistence. Architecture tests enforce these boundaries. Read the
+[Architecture Guide](docs/en/architecture.md) for dependency direction and
+extension points.
 
-## Add FlowKit to Your Application
+## Quick Adoption Paths
 
-Import `flowkit-bom` and add `flowkit-admin-spring-boot-starter` to your Spring Boot
-application. The starter provides the default shell and system administration;
-you contribute your business pages as Java views and `AdminModule` beans.
+### 1. Business Frontend (Standalone or Multi-Replica)
 
-Module metadata connects a business page to its route, navigation group,
-permission, and translations. For example, this bean in a module configuration
-declares an inventory page:
+Depend on `flowkit-runtime-spring-boot-starter` (plus
+`flowkit-failover-redis-spring-boot-starter` when running multiple replicas):
+
+```java
+@FlowRoutePrototype
+@Route(value = "projects/:projectId/environments", autoLayout = false)
+public final class ProjectEnvironmentsView extends Div {
+    private transient EnvironmentService service;
+
+    public ProjectEnvironmentsView(EnvironmentService service) {
+        this.service = service;
+    }
+
+    private EnvironmentService service() {
+        if (service == null) {
+            service = FlowBeanResolver.resolve(EnvironmentService.class);
+        }
+        return service;
+    }
+}
+```
+
+See [Shared Flow Runtime](docs/en/runtime.md) and
+[Session Failover](docs/en/session-failover.md) for reverse-proxy prefixing,
+AOT support, and `SessionScopeMatcher` configuration.
+
+### 2. Administration Console (`AdminModule`)
+
+Import `flowkit-bom` and add `flowkit-admin-spring-boot-starter`. Contribute
+business administration pages through `AdminModule` beans:
+
+![How an AdminModule is declared, validated, and assembled](docs/diagrams/flowkit-module-flow.svg)
 
 ```java
 @Bean
@@ -78,10 +124,8 @@ AdminModule inventoryModule() {
 }
 ```
 
-Register `InventoryView` as a prototype-scoped Spring bean. FlowKit registers
-its route from the module metadata; the view does not declare `@Route`.
-Provide the module's translation resources and an anchor for the production
-frontend build:
+Register `InventoryView` as a prototype-scoped Spring bean without `@Route`,
+and declare a production frontend anchor:
 
 ```java
 @Uses(InventoryView.class)
@@ -89,76 +133,25 @@ public final class InventoryFrontendAnchor extends AdminModuleViewAnchor {
 }
 ```
 
-The module follows three stages:
-
-1. **Declare** pages, routes, permissions, navigation groups, and message bundles.
-2. **Validate at startup**: reject duplicate module IDs, page IDs, routes,
-   permission codes, and bundle names; check metadata references and required
-   default translations.
-3. **Assemble** the permission catalog, routes, navigation, and combined
-   translation provider from the validated declarations.
-
-This catches configuration mistakes before someone encounters a broken page.
-See [Getting Started](docs/en/user/getting-started.md) for dependencies and
-database setup, and [Modules](docs/en/user/modules.md) for the complete example,
-imports, view registration, translations, and production anchor requirements.
-
-## Starters and Dependency Combinations
-
-FlowKit 1.0 ships a single BOM (`flowkit-bom`) and modular starters so standalone
-frontend applications, single-replica admin applications, and coexisting multi-replica
-deployments each pull only what they need:
-
-| Application shape | Dependencies (aligned via `flowkit-bom`) | Dependency boundary |
-| --- | --- | --- |
-| **Admin console (single replica)** | `flowkit-admin-spring-boot-starter` | Includes lightweight runtime (gateway prefix rewriting & AOT support), **zero Redis** |
-| **Standalone Flow frontend (multi-replica)** | `flowkit-runtime-spring-boot-starter` + `flowkit-failover-redis-spring-boot-starter` | **Zero** Admin shell, Spring Security, JPA/Flyway, or IAM tables |
-| **Coexisting Admin + Frontend (multi-replica)** | `flowkit-admin-spring-boot-starter` + `flowkit-failover-redis-spring-boot-starter` | Serializable built-in system views + scope-isolated Redis failover cookies |
-
-## Architecture
-
-FlowKit separates the shared Flow runtime, optional fenced Redis failover,
-administration product, and reusable contracts/use cases. The default shell belongs
-to FlowKit; the reference application demonstrates how a normal application consumes it.
-
-| Area | Modules and responsibilities |
-| --- | --- |
-| Consumer BOM | `flowkit-bom` aligns published FlowKit modules and the Vaadin line (never manages Spring Boot). |
-| Shared runtime | `flowkit-spring-runtime` + `flowkit-runtime-spring-boot-starter`: reverse-proxy public path prefix rewriting (`flowkit.web.public-path-prefix.*`), Spring Boot AOT standalone `@Route` prototype bean support, and deserialization bean resolution. Zero Admin, Security, JPA, or Redis dependencies. |
-| Opt-in HA failover | `flowkit-spring-failover-redis` + `flowkit-failover-redis-spring-boot-starter`: Lua-fenced Redis session takeover (`flowkit.session-failover.*`), slow-request lease renewal, cross-version envelope degradation, static asset lock bypass, and pluggable `SessionScopeMatcher` with cookie/namespace isolation. Zero Admin, Security, or JPA dependencies. |
-| Administration starter | `flowkit-admin-spring-boot-starter` aggregates `flowkit-runtime-spring-boot-starter`, `flowkit-admin`, security, JPA, Boot, and Flow adapters (zero Redis, zero JDBC). |
-| Administration product | `flowkit-admin` owns the default shell, global utilities, and serializable system administration pages (Users, Roles, Permissions, Audit, External Grants). |
-| Spring Boot integration | `flowkit-spring-flow` assembles modules; `flowkit-spring-security` integrates authentication; `flowkit-spring-boot` handles request correlation and HTTP errors. |
-| Persistence | `flowkit-spring-jpa` provides default IAM and audit storage; `flowkit-spring-jdbc` is an opt-in IAM adapter for host-managed schemas. |
-| Reusable core | `flowkit-contracts` defines contracts; `flowkit-platform` implements RBAC use cases and ports; `flowkit-flow` provides Vaadin Flow patterns, navigation metadata, and view guards. |
-
-The contracts, platform, and Flow modules do not depend on Spring or Jakarta
-Persistence. The Flow module uses Vaadin Flow. Architecture tests enforce
-these boundaries. Spring Boot is the currently supported runtime.
-
-Read the [architecture guide](docs/en/dev/architecture.md) for dependency
-direction and extension points.
+See [Getting Started](docs/en/getting-started.md) and
+[Modules](docs/en/modules.md) for the complete setup, translations, and
+production anchor rules.
 
 ## Access Control
 
 Business modules declare permission codes such as `inventory:item:read` and
-`inventory:item:update`. These declarations form the permission catalog;
-administrators assign permissions to roles and roles to users.
+`inventory:item:update`. FlowKit filters navigation and checks access to
+registered page routes; `PermissionProtectedView` guards view entry. Business
+services and commands must still enforce authorization before reading protected
+data or changing state.
 
-FlowKit filters navigation and checks access to registered page routes.
-`PermissionProtectedView` also offers a permission check before entering a
-view. Business services and commands must enforce authorization before
-reading protected data or changing state; hiding navigation or a button does
-not replace that check.
-
-See [Security](docs/en/user/security.md) for local authentication, optional
-OIDC integration, authorization changes, and deployment considerations.
+See [Security](docs/en/security.md) for local authentication, optional OIDC or
+external identity integration, and deployment considerations.
 
 ## Try It Locally
 
-The repository includes a reference application that demonstrates adopting
-FlowKit in a Spring Boot application. With Docker installed, run these commands
-from your checkout:
+The repository includes `flowkit-reference-app` demonstrating starter adoption
+with PostgreSQL and Flyway:
 
 ```bash
 cp .env.example .env
@@ -171,41 +164,31 @@ docker compose --env-file .env up --build
 ```
 
 Open `http://localhost:8080` and sign in with `admin` and that password.
-The reference application uses the same starter and module integration path
-as a consuming application.
 
 ## Technology
 
-FlowKit uses Java 25, Spring Boot 4.x and Vaadin Flow 25.x.
-See the [Spring Boot compatibility matrix](docs/en/user/getting-started.md#spring-boot-compatibility)
-for the exact consumer versions covered by CI.
-The default interface uses Vaadin Aura. The reference application uses
-PostgreSQL and Flyway and includes a Docker deployment example.
-
-See the [root POM](pom.xml) for exact dependency versions.
+FlowKit uses Java 25, Spring Boot 4.x, and Vaadin Flow 25.x with the native
+Vaadin Aura theme. See the
+[Spring Boot compatibility matrix](docs/en/getting-started.md#spring-boot-compatibility)
+for exact consumer versions covered by CI, and the [root POM](pom.xml) for
+exact dependency versions.
 
 ## Documentation
 
-**User guides**
-
-| Guide | Link |
-| --- | --- |
-| Getting Started | [Read](docs/en/user/getting-started.md) |
-| Modules | [Read](docs/en/user/modules.md) |
-| Configuration | [Read](docs/en/user/configuration.md) |
-| Appearance | [Read](docs/en/user/appearance.md) |
-| Security | [Read](docs/en/user/security.md) |
-| Deployment | [Read](docs/en/user/deployment.md) |
-
-**Developer guides**
-
-| Guide | Link |
-| --- | --- |
-| Architecture | [Read](docs/en/dev/architecture.md) |
-| Theme Policy | [Read](docs/en/dev/theme-tokens.md) |
-| Release Guide | [Read](docs/en/dev/release-guide.md) |
-| Requirements | [Read](docs/dev/requirements.md) |
-| Contributing | [Read](docs/dev/contributing.md) |
+| Topic | Summary | Guide |
+| --- | --- | --- |
+| Getting Started | BOM import, starter selection, database setup, and Boot compatibility matrix | [Read](docs/en/getting-started.md) |
+| Shared Flow Runtime | Reverse-proxy path prefix, AOT `@FlowRoutePrototype`, and `FlowBeanResolver` | [Read](docs/en/runtime.md) |
+| Session Failover | Multi-replica Lua-fenced Redis failover, `SessionScopeMatcher`, and view serialization | [Read](docs/en/session-failover.md) |
+| Modules | Declaring `AdminModule`, views, translations, and production anchors | [Read](docs/en/modules.md) |
+| Configuration | Complete `flowkit.*` property reference | [Read](docs/en/configuration.md) |
+| Security | Local IAM, OIDC, external identity, and permission boundaries | [Read](docs/en/security.md) |
+| Appearance | Vaadin Aura appearance and system/light/dark color schemes | [Read](docs/en/appearance.md) |
+| Theme Policy | Shell boundaries and Aura-only token discipline | [Read](docs/en/theme-tokens.md) |
+| Architecture | Module ownership, dependency direction, and full-replacement boundary | [Read](docs/en/architecture.md) |
+| Deployment | Production frontend bundle, Docker, and AOT verification | [Read](docs/en/deployment.md) |
+| Release Guide | Versioning and release workflow | [Read](docs/en/release-guide.md) |
+| Requirements & Contributing | Repository baseline requirements and verification commands | [Requirements](docs/requirements.md) · [Contributing](docs/contributing.md) |
 
 ## Development and Verification
 

@@ -1,6 +1,6 @@
 # Modules
 
-English | [简体中文](../../zh-CN/user/modules.md)
+English | [简体中文](../zh-CN/modules.md)
 
 FlowKit ships a complete administration shell out of the box. You add
 business pages by declaring a module — a small Spring configuration that

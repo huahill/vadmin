@@ -1,11 +1,15 @@
 # 快速开始
 
-简体中文 | [English](../../en/user/getting-started.md)
+简体中文 | [English](../en/getting-started.md)
 
-向已有的 Spring Boot 应用添加一个依赖并启动，即可获得：引导管理员登录、
-按权限过滤的导航、默认外壳与主题、Users/Roles/Permissions/Audit 系统管理模块、
-`zh-CN` 与 `en-US` 语言以及浅色/深色配色方案。你不需要构建布局、
-主题或系统页面——FlowKit 提供了它们。
+FlowKit 在统一 BOM（`flowkit-bom`）下提供按需组合的 Starter。本文演示接入**管理后台**
+（`flowkit-admin-spring-boot-starter`）；如果你只需构建**独立/嵌入式业务前台**，请直接查阅
+[共享 Flow 运行底座](runtime.md)（`flowkit-runtime-spring-boot-starter`）；需要**多副本
+Redis 故障接管**请叠加[会话故障接管](session-failover.md)（`flowkit-failover-redis-spring-boot-starter`）。
+
+向已有的 Spring Boot 应用添加 `flowkit-admin-spring-boot-starter` 并启动，即可获得：
+引导管理员登录、按权限过滤的导航、默认外壳与主题、Users/Roles/Permissions/Audit 系统管理模块、
+`zh-CN` 与 `en-US` 语言以及浅色/深色配色方案。你不需要构建布局、主题或系统页面——FlowKit 提供了它们。
 
 ## 前置条件
 
@@ -25,7 +29,7 @@ FlowKit 通过 Flyway 管理自己的表结构。如果你的应用已经使用 
 沿用应用自己的 Spring Boot 父项目或依赖管理，由它选择 Spring Framework 和 Spring Security
 版本。`flowkit-bom` 负责统一 FlowKit 和 Vaadin 版本。无需为匹配 FlowKit 的构建环境单独覆盖各个 Spring 依赖。
 
-[Verify 工作流](../../../.github/workflows/verify.yml) 构建一次 FlowKit，再让独立的 Java 25
+[Verify 工作流](../../.github/workflows/verify.yml) 构建一次 FlowKit，再让独立的 Java 25
 应用分别导入下列 Boot BOM，使用同一套 FlowKit JAR 验证。
 
 | Spring Boot | Spring Framework | Spring Security |
