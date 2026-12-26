@@ -8,6 +8,7 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.textfield.PasswordField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
+import com.vaadin.flow.function.ValueProvider;
 import com.vaadin.flow.i18n.LocaleChangeEvent;
 import com.vaadin.flow.i18n.LocaleChangeObserver;
 import com.vaadin.flow.router.HasDynamicTitle;
@@ -75,7 +76,16 @@ public final class UsersView extends SystemAdministrationView implements LocaleC
         filter.setValueChangeMode(ValueChangeMode.EAGER);
 
         usernameColumn = grid.addColumn(AdministrationQueryService.UserRow::username).setAutoWidth(true);
-        statusColumn = grid.addColumn(user -> user.enabled() ? getTranslation("system.users.enabled") : getTranslation("system.users.disabled"));
+        // Explicit ValueProvider avoids JDK SerializedLambda cyclic-deserialization ClassCastException
+        // inside Vaadin Grid.$deserializeLambda$ during Redis session failover.
+        statusColumn = grid.addColumn(new ValueProvider<AdministrationQueryService.UserRow, String>() {
+            @Override
+            public String apply(AdministrationQueryService.UserRow user) {
+                return user.enabled()
+                        ? getTranslation("system.users.enabled")
+                        : getTranslation("system.users.disabled");
+            }
+        });
         authVersionColumn = grid.addColumn(AdministrationQueryService.UserRow::authVersion);
         actionsColumn = grid.addComponentColumn(this::action);
         grid.setSelectionMode(Grid.SelectionMode.MULTI);
