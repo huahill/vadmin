@@ -45,7 +45,7 @@ class ConsumerBomContractTest {
     @Test
     void adoptionGuidesImportTheBomInsteadOfAConsumerVaadinVersion() throws Exception {
         var repositoryRoot = Path.of("").toAbsolutePath().getParent();
-        for (var guide : List.of("docs/en/user/getting-started.md", "docs/zh-CN/user/getting-started.md")) {
+        for (var guide : List.of("docs/en/getting-started.md", "docs/zh-CN/getting-started.md")) {
             var content = Files.readString(repositoryRoot.resolve(guide));
             assertThat(content)
                     .as(guide)
@@ -54,7 +54,7 @@ class ConsumerBomContractTest {
                     .doesNotContain("${vaadin.version}")
                     .doesNotContain("<artifactId>vaadin-bom</artifactId>");
         }
-        for (var guide : List.of("docs/en/user/deployment.md", "docs/zh-CN/user/deployment.md")) {
+        for (var guide : List.of("docs/en/deployment.md", "docs/zh-CN/deployment.md")) {
             var content = Files.readString(repositoryRoot.resolve(guide));
             assertThat(content)
                     .as(guide)
@@ -67,16 +67,16 @@ class ConsumerBomContractTest {
                     .doesNotContainPattern(HARDCODED_MAVEN_VERSION);
         }
         for (var guide : List.of(
-                "docs/en/dev/release-guide.md",
-                "docs/zh-CN/dev/release-guide.md",
-                "docs/dev/contributing.md")) {
+                "docs/en/release-guide.md",
+                "docs/zh-CN/release-guide.md",
+                "docs/contributing.md")) {
             var content = Files.readString(repositoryRoot.resolve(guide));
             assertThat(content)
                     .as(guide)
                     .doesNotContain("Use the Vaadin version from the table above")
                     .doesNotContain("版本仍使用上表中的 Vaadin 版本");
         }
-        assertThat(Files.readString(repositoryRoot.resolve("docs/dev/contributing.md")))
+        assertThat(Files.readString(repositoryRoot.resolve("docs/contributing.md")))
                 .contains("Spring Boot 4.x")
                 .contains("Vaadin Flow 25.x")
                 .doesNotContain("Spring Boot 4.1.1、Vaadin Flow 25.3.1");
@@ -94,7 +94,7 @@ class ConsumerBomContractTest {
                 .toList();
         assertThat(versions).isNotEmpty().doesNotHaveDuplicates();
         for (var language : List.of("en", "zh-CN")) {
-            var guide = root.resolve("docs/" + language + "/user/getting-started.md");
+            var guide = root.resolve("docs/" + language + "/getting-started.md");
             var documented = Pattern.compile("(?m)^\\| `(4\\.\\d+\\.\\d+)` \\|")
                     .matcher(Files.readString(guide)).results().map(row -> row.group(1)).toList();
             assertThat(documented).as(guide.toString()).containsExactlyInAnyOrderElementsOf(versions);

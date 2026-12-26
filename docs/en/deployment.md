@@ -1,6 +1,6 @@
 # Deployment
 
-English | [简体中文](../../zh-CN/user/deployment.md)
+English | [简体中文](../zh-CN/deployment.md)
 
 FlowKit is a regular Spring Boot library — deploy your application the way you
 already do. This guide covers the FlowKit-specific concerns to check before

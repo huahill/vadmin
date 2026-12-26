@@ -2,7 +2,7 @@
 
 FlowKit 的发布坐标为 `io.github.huahill:flowkit-admin-spring-boot-starter`。
 
-简体中文 | [English](../../en/dev/architecture.md)
+简体中文 | [English](../en/architecture.md)
 
 ## 范围
 
@@ -14,6 +14,8 @@ Spring Boot 4.x、Vaadin Flow 25.x、PostgreSQL 和 Flyway SQL 迁移。Spring B
 组合为可直接使用的默认体验；使用方拥有自己的业务领域和部署配置。
 
 ## 模块职责
+
+![FlowKit 分层模块架构](../diagrams/flowkit-architecture.svg)
 
 | 模块 | 职责 |
 | --- | --- |

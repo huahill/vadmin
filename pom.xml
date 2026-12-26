@@ -11,7 +11,7 @@
 
     <name>FlowKit</name>
     <description>Unified Vaadin Flow suite for Spring Boot with a shared lightweight runtime, opt-in fenced Redis failover, and an opinionated administration baseline.</description>
-    <url>https://github.com/huahill/vadmin</url>
+    <url>https://github.com/huahill/flow-kit</url>
 
     <licenses>
         <license>
@@ -29,9 +29,9 @@
     </developers>
 
     <scm>
-        <connection>scm:git:git://github.com/huahill/flowkit.git</connection>
-        <developerConnection>scm:git:ssh://git@github.com/huahill/flowkit.git</developerConnection>
-        <url>https://github.com/huahill/vadmin</url>
+        <connection>scm:git:git://github.com/huahill/flow-kit.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/huahill/flow-kit.git</developerConnection>
+        <url>https://github.com/huahill/flow-kit</url>
         <tag>HEAD</tag>
     </scm>
 

@@ -1,6 +1,6 @@
 # Security
 
-English | [简体中文](../../zh-CN/user/security.md)
+English | [简体中文](../zh-CN/security.md)
 
 ## Sign-In
 

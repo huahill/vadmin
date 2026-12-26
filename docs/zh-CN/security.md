@@ -1,6 +1,6 @@
 # 安全说明
 
-简体中文 | [English](../../en/user/security.md)
+简体中文 | [English](../en/security.md)
 
 ## 登录
 

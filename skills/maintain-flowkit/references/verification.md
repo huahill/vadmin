@@ -25,7 +25,7 @@ Start with the narrowest useful test:
 | Browser or OIDC integration | `./mvnw -pl flowkit-reference-app -am verify` |
 | Release workflow contract | `bash scripts/verify-release-workflows-test.sh` |
 | Vaadin update policy | `python3 -B scripts/test-update-vaadin.py` (Python 3.11+) and `./mvnw -pl flowkit-reference-app -am test` |
-| Spring Boot consumer compatibility | Stage once with `bash scripts/verify-boot-consumer.sh "$repo" build` in a fresh temporary repository, then run `bash scripts/verify-boot-consumer.sh "$repo" "$boot"` for each `boot-consumer` matrix entry. See `docs/dev/contributing.md`. |
+| Spring Boot consumer compatibility | Stage once with `bash scripts/verify-boot-consumer.sh "$repo" build` in a fresh temporary repository, then run `bash scripts/verify-boot-consumer.sh "$repo" "$boot"` for each `boot-consumer` matrix entry. See `docs/contributing.md`. |
 
 `BrowserE2EIT` and `KeycloakOidcIT` are Failsafe integration tests. `test` does not run them; `verify` does.
 

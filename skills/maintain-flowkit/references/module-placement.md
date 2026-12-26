@@ -1,6 +1,6 @@
 # Module Placement
 
-Read this before adding or moving a class, module, adapter, or document. If it disagrees with `docs/en/dev/architecture.md` or an architecture test, those win; update this file in the same change.
+Read this before adding or moving a class, module, adapter, or document. If it disagrees with `docs/en/architecture.md` or an architecture test, those win; update this file in the same change.
 
 ## Ownership
 
