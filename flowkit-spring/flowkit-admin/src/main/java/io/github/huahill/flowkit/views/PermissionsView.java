@@ -1,6 +1,7 @@
 package io.github.huahill.flowkit.views;
 
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.function.ValueProvider;
 import com.vaadin.flow.i18n.LocaleChangeEvent;
 import com.vaadin.flow.i18n.LocaleChangeObserver;
 import com.vaadin.flow.router.HasDynamicTitle;
@@ -35,7 +36,16 @@ public final class PermissionsView extends SystemAdministrationView implements L
         super(currentUser, authorization);
         this.queries = queries;
         codeColumn = grid.addColumn(AdministrationQueryService.PermissionRow::code).setAutoWidth(true);
-        sourceColumn = grid.addColumn(permission -> permission.systemManaged() ? getTranslation("system.permissions.system-managed") : getTranslation("system.permissions.custom"));
+        // Explicit ValueProvider avoids JDK SerializedLambda cyclic-deserialization ClassCastException
+        // inside Vaadin Grid.$deserializeLambda$ during Redis session failover.
+        sourceColumn = grid.addColumn(new ValueProvider<AdministrationQueryService.PermissionRow, String>() {
+            @Override
+            public String apply(AdministrationQueryService.PermissionRow permission) {
+                return permission.systemManaged()
+                        ? getTranslation("system.permissions.system-managed")
+                        : getTranslation("system.permissions.custom");
+            }
+        });
         grid.setSelectionMode(Grid.SelectionMode.NONE);
         grid.setSizeFull();
         var header = PageHeader.translated("system.permissions.title", "system.permissions.intent");
